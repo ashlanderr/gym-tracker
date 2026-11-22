@@ -4,11 +4,24 @@ Current state: the `legacy` branch is the app in real use. It gets ideas from
 the rewrite in `main` and from prototypes, so they can be tried on real
 workouts. `main` is the Android rewrite and is not merged here.
 
-## Tools
+## Dev Server
 
-Use Read, Edit and Write for files.
-Use Grep and Glob for search.
-Use shell commands only when significantly better for the task.
+Run the server as a background task.
+To start the server use this command:
+
+```bash
+# On Linux
+npm run dev
+
+# On Windows use npm.cmd: PowerShell's execution policy blocks npm.ps1,
+# so plain `npm run dev` fails with UnauthorizedAccess.
+npm.cmd run dev
+```
+
+## Playwright MCP
+
+Use it to test UI in browser.
+Screenshots and other output files are saved in: `~/.dsh/profiles/<profile>/.playwright-mcp/`, not in the repo.
 
 ## Memory
 
