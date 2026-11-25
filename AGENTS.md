@@ -11,11 +11,11 @@ To start the server use this command:
 
 ```bash
 # On Linux
-npm run dev
+npm run dev -- --host 0.0.0.0 --port 5173
 
 # On Windows use npm.cmd: PowerShell's execution policy blocks npm.ps1,
 # so plain `npm run dev` fails with UnauthorizedAccess.
-npm.cmd run dev
+npm.cmd run dev -- --host 0.0.0.0 --port 5173
 ```
 
 ## Playwright MCP
