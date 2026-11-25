@@ -18,11 +18,6 @@ npm run dev -- --host 0.0.0.0 --port 5173
 npm.cmd run dev -- --host 0.0.0.0 --port 5173
 ```
 
-## Playwright MCP
-
-Use it to test UI in browser.
-Screenshots and other output files are saved in: `~/.dsh/profiles/<profile>/.playwright-mcp/`, not in the repo.
-
 ## Memory
 
 Don't use auto-memory. Everything worth keeping goes into project files:
@@ -47,7 +42,8 @@ Don't try to test any little thing.
 
 ## Git
 
-Commit to the current branch. Don't branch out without explicit request.
+Commit only when user asked.
+Don't branch out without explicit request.
 Use English for commit messages.
 Always try to prefer git message over comments.
 Use commit message to describe reasons and decisions.

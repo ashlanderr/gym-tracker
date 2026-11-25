@@ -36,4 +36,7 @@ export default defineConfig({
     include: ["**/*.test.ts"],
     globals: true,
   },
+  server: {
+    strictPort: true,
+  },
 });
