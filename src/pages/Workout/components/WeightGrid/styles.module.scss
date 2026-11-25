@@ -15,15 +15,16 @@
   padding: 0;
   border: 1px solid #2e2e2e;
   border-radius: 10px;
-  background: #141414;
+  background: transparent;
   font: inherit;
   font-size: 14px;
   font-variant-numeric: tabular-nums;
-  color: #fff;
+  color: #bdbdbd;
 }
 
 .excluded {
-  border-color: #1c1c1c;
-  background: transparent;
-  color: #444;
+  border-color: #f66;
+  background: #f66;
+  color: #141414;
+  font-weight: 600;
 }

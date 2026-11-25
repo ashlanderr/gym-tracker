@@ -84,12 +84,8 @@ export function DumbbellRanges({ weights, onChange }: DumbbellRangesProps) {
         </button>
       </InventorySection>
       <InventorySection
-        label="Доступные гантели"
-        hint={[
-          "Здесь вы можете убрать гантели, которых нет в зале.",
-          "Нажмите на вес, который хотите исключить.",
-          "Приложение не будет их предлагать.",
-        ]}
+        label="Исключённые гантели"
+        hint="Отметьте вес, которого нет в зале. Нажмите ещё раз, чтобы вернуть."
       >
         <WeightGrid
           groups={groups}

@@ -52,9 +52,11 @@ has to be guessed.
 - Ranges: "Самая лёгкая, самая тяжёлая, разница между соседними." In the
   order of the fields. "Between neighbours", not "between dumbbells": the
   step is not the difference of any two.
-- Grid, "Доступные гантели", three lines: where, the action, what follows.
-  Short one line hints were not clear here. The label names what is saved
-  and matches the look: lit is available, dimmed is not.
+- Grid, "Исключённые гантели": the label names why the section is opened —
+  to mark a weight missing in the gym, an exception like "there is no 38" —
+  not its default content. The hint is one line: what a tap does and how to
+  return a weight. The old "Доступные гантели" with three lines repeated the
+  ranges and explained an interaction the color now shows.
 - No units next to the numbers: the units are chosen once at the top and the
   page fits one screen. Labelling only the ranges would be inconsistent, and
   every cell would mean dozens of repeats.
@@ -82,8 +84,11 @@ look broken right when it opens itself in the middle of a workout.
   the first one. Overlaps are not an error.
 - A range with an empty or invalid field gives no weights. Saving is off only
   when the grid is empty.
-- A tap on a weight excludes it: it stays in place, dimmed, and a second tap
-  returns it.
+- A tap on a weight excludes it: it stays in place, filled red, and a second
+  tap returns it. Color marks only the exceptions, so an untouched grid is
+  all neutral: a selected plate is blue, an excluded dumbbell is red, dozens
+  of weights nobody touched carry no color. A dimmed cell was easy to miss
+  and a blue fill over the whole grid would be a wall of color.
 
 ## Exclusions
 

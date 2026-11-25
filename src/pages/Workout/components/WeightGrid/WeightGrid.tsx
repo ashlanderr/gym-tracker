@@ -12,7 +12,7 @@ export function WeightGrid({ groups, excluded, onToggle }: WeightGridProps) {
             <button
               className={clsx(s.cell, excluded.includes(weight) && s.excluded)}
               key={weight}
-              aria-pressed={!excluded.includes(weight)}
+              aria-pressed={excluded.includes(weight)}
               onClick={() => onToggle(weight)}
             >
               {formatNumber(weight)}
