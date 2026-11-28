@@ -10,11 +10,12 @@ import {
   DEFAULT_BARBELL,
   DEFAULT_DUMBBELLS,
   DEFAULT_PLATE_RACK,
+  DEFAULT_STACK,
 } from "../constants.ts";
 
-// A dumbbell inventory starts from the defaults, the barbell and the plate
-// station from typical assembled sets, the machines from the units alone,
-// with every field to pick.
+// A dumbbell inventory starts from the defaults, the barbell, the plate
+// station and the machine from typical assembled sets, everything else from
+// the units alone, with every field to pick.
 export function initialWeights(
   equipment: EquipmentType,
   weights: PerformanceWeights | undefined,
@@ -28,6 +29,9 @@ export function initialWeights(
   }
   if (equipment === "plates") {
     return hasPlates(weights) ? weights : DEFAULT_PLATE_RACK[units];
+  }
+  if (equipment === "machine") {
+    return isStackSet(weights) ? weights : DEFAULT_STACK[units];
   }
   return weights && !isDumbbellWeights(weights) ? weights : { units };
 }
@@ -50,6 +54,18 @@ function isBarbellSet(
   weights: PerformanceWeights | undefined,
 ): weights is StepWeights {
   return hasPlates(weights) && weights.base !== undefined;
+}
+
+// A stack counts as picked once it has both the first plate and its step.
+function isStackSet(
+  weights: PerformanceWeights | undefined,
+): weights is StepWeights {
+  return (
+    weights !== undefined &&
+    !isDumbbellWeights(weights) &&
+    weights.base !== undefined &&
+    typeof weights.steps === "number"
+  );
 }
 
 export function validateWeights(

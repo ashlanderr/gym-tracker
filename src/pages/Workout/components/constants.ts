@@ -67,3 +67,24 @@ export const DEFAULT_BARBELL: Record<WeightUnits, StepWeights> = {
     count: 2,
   },
 };
+
+// A typical selectorized stack, single block: the plates change by a fixed
+// step from the first one, with the small add-on pins usually kept nearby.
+// Real machines vary a lot, so this is a starting point to fix later, not a
+// claim.
+export const DEFAULT_STACK: Record<WeightUnits, StepWeights> = {
+  kg: {
+    units: "kg",
+    base: 5,
+    steps: 5,
+    additional: 2.5,
+    count: 1,
+  },
+  lbs: {
+    units: "lbs",
+    base: 10,
+    steps: 10,
+    additional: 5,
+    count: 1,
+  },
+};

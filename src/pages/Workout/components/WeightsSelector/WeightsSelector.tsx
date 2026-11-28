@@ -188,7 +188,7 @@ function machineWeights(
     <>
       {selector({
         label: "Количество блоков",
-        hint: "Сколько стеков используется одновременно.",
+        hint: "Сколько блоков используете одновременно. В тренировке записывайте суммарный вес.",
         options: [1, 2],
         render: (value) => formatNumber(value),
         isSelected: (value) => count === value,
@@ -196,7 +196,7 @@ function machineWeights(
       })}
       {selector({
         label: "Начальный вес",
-        hint: "Вес первой плитки в стеке.",
+        hint: "Вес, указанный на верхней плитке в стеке.",
         options: stepOptions,
         render: (value) => formatNumber(value),
         isSelected: (value) => base === value,
@@ -204,7 +204,7 @@ function machineWeights(
       })}
       {selector({
         label: "Шаг веса плиток",
-        hint: "Разница между соседними плитками.",
+        hint: "Разница в весе между соседними плитками.",
         options: stepOptions,
         render: (value) => formatNumber(value),
         isSelected: (value) => steps === value,

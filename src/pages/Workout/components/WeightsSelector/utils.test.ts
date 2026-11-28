@@ -3,6 +3,7 @@ import {
   DEFAULT_BARBELL,
   DEFAULT_DUMBBELLS,
   DEFAULT_PLATE_RACK,
+  DEFAULT_STACK,
 } from "../constants.ts";
 import { initialWeights, validateWeights } from "./utils.ts";
 
@@ -71,14 +72,29 @@ describe("plates starting weights", () => {
   });
 });
 
+describe("machine starting weights", () => {
+  it("opens on a typical stack", () => {
+    expect(initialWeights("machine", undefined)).toEqual(DEFAULT_STACK.kg);
+    expect(initialWeights("machine", { units: "lbs" })).toEqual(
+      DEFAULT_STACK.lbs,
+    );
+  });
+
+  it("is a valid inventory as it is", () => {
+    expect(validateWeights("machine", DEFAULT_STACK.kg)).toBe(true);
+    expect(validateWeights("machine", DEFAULT_STACK.lbs)).toBe(true);
+  });
+
+  it("keeps a picked stack even without the additional weight", () => {
+    const picked: StepWeights = { units: "kg", base: 10, steps: 5, count: 1 };
+    expect(initialWeights("machine", picked)).toEqual(picked);
+  });
+});
+
 describe("starting weights of the other equipment", () => {
   it("still seeds dumbbells from their defaults", () => {
     expect(initialWeights("dumbbell", undefined)).toEqual(
       DEFAULT_DUMBBELLS.kg,
     );
-  });
-
-  it("starts the machine on the units alone", () => {
-    expect(initialWeights("machine", undefined)).toEqual({ units: "kg" });
   });
 });
