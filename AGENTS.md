@@ -35,7 +35,12 @@ Use mutation tests methodology:
    a. is wrong - rewrite test and try again
    b. is right - fix code and continue
 
-For visual tests use playwright MCP at a 366px wide viewport.
+For visual tests use playwright MCP at a 366px wide viewport. Set it with CDP
+`Emulation.setDeviceMetricsOverride` `{width: 366, height: 800,
+deviceScaleFactor: 1, mobile: true}` through `browser_run_code_unsafe`, not
+`browser_resize`: only the mobile emulation gives overlay scrollbars, while a
+desktop scrollbar eats 15px from every scrolling container. Re-check
+`window.innerWidth` before measuring; re-apply after a browser restart.
 
 Write only reasonable tests.
 Don't try to test any little thing.
