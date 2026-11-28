@@ -45,6 +45,16 @@ desktop scrollbar eats 15px from every scrolling container. Re-check
 Write only reasonable tests.
 Don't try to test any little thing.
 
+## Type check
+
+Run `npm run typecheck` (`tsc -b`), never a bare `tsc --noEmit`. The root
+tsconfig is a solution file with empty `files` and only project references,
+so `--noEmit` type-checks nothing and passes silently. `tsc -b` follows the
+references into `tsconfig.app.json`, whose `include` covers all of `src`,
+tests included, so it is the only command that catches type errors in test
+files. vitest runs the tests through esbuild, which strips types without
+checking them, so passing tests never mean passing types.
+
 ## Git
 
 Commit only when user asked.
