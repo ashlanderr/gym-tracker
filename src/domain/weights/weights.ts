@@ -187,7 +187,10 @@ export function computeWeights(
 
   const valueUnits = kgToUnits(valueKg, weights.units);
   const base = weights.base ?? 0;
-  const withoutBase = valueUnits - base;
+  // A numbered stack has its own first plate in every block, while the
+  // plates hang on one shared bar.
+  const blocks = 1;
+  const withoutBase = valueUnits - base * blocks;
   const count = weights.count ?? 1;
   const separate =
     round(withoutBase / count / smallestStep, rounding) * smallestStep;
@@ -204,7 +207,7 @@ export function computeWeights(
     resultSteps.push(stepValue);
   }
 
-  const totalUnits = stepped * count + base;
+  const totalUnits = stepped * count + base * blocks;
   const combinedSteps = resultSteps.reduce(combineSteps, []);
 
   return {

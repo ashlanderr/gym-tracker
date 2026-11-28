@@ -87,6 +87,25 @@ test("round machine weights", () => {
   expect(snapWeightKg(machineWeights, 19)).toEqual(20);
 });
 
+test("every block of a dual stack carries its own first plate", () => {
+  const dual: PerformanceWeights = {
+    units: "kg",
+    base: 5,
+    steps: 5,
+    additional: 2.5,
+    count: 2,
+  };
+
+  expect(minimumWeightKg(dual)).toEqual(10);
+  expect(snapWeightKg(dual, 5)).toEqual(10);
+  expect(snapWeightKg(dual, 15)).toEqual(15);
+  expect(snapWeightKg(dual, 12.5)).toEqual(15);
+
+  expect(stepWeightKg(dual, 15, 1, 5)).toEqual(20);
+  expect(stepWeightKg(dual, 15, -1, 5)).toEqual(10);
+  expect(stepWeightKg(dual, 10, -1, 5)).toEqual(10);
+});
+
 test("minimum weight is the empty bar or the lightest weight put together", () => {
   expect(
     minimumWeightKg({ units: "kg", base: 20, steps: [1.25, 2.5], count: 2 }),
