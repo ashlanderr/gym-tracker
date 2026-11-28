@@ -165,6 +165,23 @@ export function useQueryPerformancesByExercise(
   });
 }
 
+// Performances of the same program started no later than the given one:
+// where an inventory was set up before, the copy option looks here.
+export function useQueryProgramHistory(
+  store: Store,
+  performance: Performance,
+): Performance[] {
+  const performances = useQueryCollection<Performance>({
+    collection: collection(store.personal, "performances"),
+    filter: {
+      program: { eq: performance.program },
+      startedAt: { le: performance.startedAt },
+    },
+    deps: [performance.program, performance.startedAt],
+  });
+  return performances.filter((p) => p.id !== performance.id);
+}
+
 export function addPerformance(store: Store, entity: Performance): Performance {
   insertEntity(collection(store.personal, "performances"), entity);
   return entity;

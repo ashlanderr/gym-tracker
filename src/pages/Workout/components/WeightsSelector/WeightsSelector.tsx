@@ -1,13 +1,7 @@
 import type { Selector, WeightsSelectorProps } from "./types.ts";
 import { MdCheck } from "react-icons/md";
 import s from "./styles.module.scss";
-import {
-  HeaderButton,
-  PageHeader,
-  useModalStack,
-} from "../../../../components";
-import { WhySheet } from "../WhySheet";
-import { INVENTORY_NOTE, INVENTORY_WHY } from "./constants.ts";
+import { HeaderButton, PageHeader } from "../../../../components";
 import { InventorySection } from "../InventorySection";
 import { DumbbellRanges } from "../DumbbellRanges";
 import {
@@ -35,7 +29,6 @@ export function WeightsSelector({
   onCancel,
   onSubmit,
 }: WeightsSelectorProps) {
-  const { pushModal } = useModalStack();
   const [state, setState] = useState(() => initialWeights(equipment, weights));
 
   useEffect(() => {
@@ -61,18 +54,6 @@ export function WeightsSelector({
         }
       />
       <div className={s.body}>
-        <InventorySection
-          label="Зачем это"
-          hint={[
-            INVENTORY_NOTE,
-            <button
-              className={s.more}
-              onClick={() => pushModal(WhySheet, INVENTORY_WHY)}
-            >
-              Подробнее
-            </button>,
-          ]}
-        />
         {state &&
           unitsSelector(state.units, (units) =>
             setState(defaultWeights(equipment, units)),

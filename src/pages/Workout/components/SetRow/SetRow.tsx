@@ -28,7 +28,7 @@ import { formatRepRange } from "./utils.ts";
 import { RecordsBottomSheet } from "../RecordsBottomSheet";
 import { SetActionsBottomSheet } from "../SetActionsBottomSheet";
 import { WeightSheet } from "../WeightSheet";
-import { WeightsSelectorModal } from "../WeightsSelectorModal";
+import { InventorySetupModal } from "../InventorySetupModal";
 import { RepsSheet } from "../RepsSheet";
 import { RecordNotice } from "../RecordNotice";
 import { RECORD_NOTICE } from "../../../constants.ts";
@@ -87,10 +87,10 @@ export function SetRow({
     if (set.completed) return;
 
     const equipment = exercise?.equipment ?? "none";
-    if (equipment !== "none" && performance.weights === undefined) {
-      const weights = await pushModal(WeightsSelectorModal, {
-        equipment,
-        weights: undefined,
+    if (exercise && equipment !== "none" && performance.weights === undefined) {
+      const weights = await pushModal(InventorySetupModal, {
+        exercise,
+        performance,
       });
       if (!weights) return;
       updatePerformance(store, { ...performance, weights });
