@@ -64,10 +64,11 @@ Keep the code clean from unnecessary comments.
 
 The point of this branch is to test new mechanics on real workouts.
 
-- The stored data is real and synced: keep the data model. Change the UI
-  freely, but take a feature from `main` or a prototype only if it fits the
-  current data. If it needs more than a small, backward compatible data
-  change, leave it out and say so.
+- The stored data is real and synced: prefer not to change the data model.
+  Change the UI freely, and take a feature from `main` or a prototype only if
+  it fits the current data. A data change is fine when it is small and
+  backward compatible: old data keeps working without migration. For bigger
+  changes think twice and say so explicitly before shipping them.
 - State that is not stored (statuses, locks, highlights) is derived from the
   existing data.
 - Visual metaphor stays minimal dark. Typography, sizes, animations and
