@@ -113,14 +113,14 @@ function buildBody(
   weights: PerformanceWeights,
   onChange: (weights: PerformanceWeights) => void,
 ) {
-  if (isDumbbellWeights(weights)) {
-    return dumbbellWeights(weights, onChange);
-  }
-
   switch (equipment) {
     case "none":
-    case "dumbbell":
       return null;
+
+    case "dumbbell":
+      return isDumbbellWeights(weights)
+        ? dumbbellWeights(weights, onChange)
+        : null;
 
     case "barbell":
       return barbellWeights(weights, onChange);
