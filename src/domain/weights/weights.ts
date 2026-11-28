@@ -6,7 +6,6 @@ import {
   type ExerciseWeight,
   type DumbbellRange,
   type DumbbellWeights,
-  isDumbbellWeights,
 } from "../../db";
 import { formatNumber } from "../../utils";
 import type { RoundingMode, WeightsConstructor } from "./types.ts";
@@ -63,7 +62,7 @@ export function subtractSelfWeight(
 export function frameWeightKg(
   weights: PerformanceWeights | undefined,
 ): number {
-  return weights && !isDumbbellWeights(weights) && weights.frame
+  return weights?.kind === "plates" && weights.frame
     ? unitsToKg(weights.frame, weights.units)
     : 0;
 }
@@ -163,37 +162,68 @@ export function computeWeights(
     };
   }
 
-  if (isDumbbellWeights(weights)) {
-    return computeDumbbells(weights, valueKg, rounding);
-  }
+  switch (weights.kind) {
+    case "dumbbell":
+      return computeDumbbells(weights, valueKg, rounding);
 
-  const steps: number[] = [];
+    // The bar is one, however many sleeves carry the plates.
+    case "barbell":
+      return assembleRack(
+        weights.units,
+        weights.base,
+        weights.steps,
+        2,
+        weights.base,
+        valueKg,
+        rounding,
+      );
+
+    // Plates on the holders, no bar.
+    case "plates":
+      return assembleRack(
+        weights.units,
+        0,
+        weights.steps,
+        weights.count,
+        0,
+        valueKg,
+        rounding,
+      );
+
+    // Every block of a selectorized stack carries its own first plate.
+    case "machine": {
+      const ladder = [weights.steps];
+      if (weights.additional) ladder.push(weights.additional);
+      return assembleRack(
+        weights.units,
+        weights.base,
+        ladder,
+        weights.count,
+        weights.base * weights.count,
+        valueKg,
+        rounding,
+      );
+    }
+  }
+}
+
+function assembleRack(
+  units: WeightUnits,
+  base: number,
+  nominals: number[],
+  count: number,
+  baseTotal: number,
+  valueKg: number,
+  rounding: RoundingMode,
+): WeightsConstructor {
+  const steps = [...nominals].sort((a, b) => b - a);
+  const smallestStep = steps[steps.length - 1] ?? 1;
   const resultSteps: number[] = [];
 
-  if (Array.isArray(weights.steps)) {
-    steps.push(...weights.steps);
-  } else if (typeof weights.steps === "number") {
-    steps.push(weights.steps);
-  } else {
-    steps.push(1);
-  }
-
-  if (weights.additional) {
-    steps.push(weights.additional);
-  }
-
-  steps.sort((a, b) => b - a);
-  const smallestStep = steps[steps.length - 1];
-
-  const valueUnits = kgToUnits(valueKg, weights.units);
-  const base = weights.base ?? 0;
-  // A numbered stack has its own first plate in every block, while the
-  // plates hang on one shared bar.
-  const blocks = 1;
-  const withoutBase = valueUnits - base * blocks;
-  const count = weights.count ?? 1;
+  const valueUnits = kgToUnits(valueKg, units);
   const separate =
-    round(withoutBase / count / smallestStep, rounding) * smallestStep;
+    round((valueUnits - baseTotal) / count / smallestStep, rounding) *
+    smallestStep;
 
   let stepped = 0;
   let remaining = separate;
@@ -207,12 +237,12 @@ export function computeWeights(
     resultSteps.push(stepValue);
   }
 
-  const totalUnits = stepped * count + base * blocks;
+  const totalUnits = stepped * count + baseTotal;
   const combinedSteps = resultSteps.reduce(combineSteps, []);
 
   return {
-    units: weights.units,
-    totalKg: unitsToKg(totalUnits, weights.units),
+    units,
+    totalKg: unitsToKg(totalUnits, units),
     base: base !== 0 ? base : undefined,
     steps: combinedSteps.length !== 0 ? combinedSteps : undefined,
     count,

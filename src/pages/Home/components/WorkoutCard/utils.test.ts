@@ -1,4 +1,9 @@
-import type { Performance, Set, WeightUnits } from "../../../../db";
+import type {
+  Performance,
+  PerformanceWeights,
+  Set,
+  WeightUnits,
+} from "../../../../db";
 import { formatDuration, summarizeExercises } from "./utils.ts";
 
 function performance(
@@ -6,6 +11,12 @@ function performance(
   exercise: string,
   units?: WeightUnits,
 ): Performance {
+  const weights: PerformanceWeights | undefined = units && {
+    kind: "barbell",
+    units,
+    base: 20,
+    steps: [5],
+  };
   return {
     id,
     user: "user",
@@ -14,7 +25,7 @@ function performance(
     order: 0,
     startedAt: 0,
     program: undefined,
-    weights: units && { units },
+    weights,
   };
 }
 

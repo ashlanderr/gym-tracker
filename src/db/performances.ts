@@ -25,10 +25,18 @@ export type WeightUnits = "kg" | "lbs";
 
 export const DEFAULT_WEIGHT_UNITS: WeightUnits = "kg";
 
-export type PerformanceWeights = DumbbellWeights | StepWeights;
+export type PerformanceWeights =
+  | DumbbellWeights
+  | BarbellWeights
+  | MachineWeights
+  | PlatesWeights;
+
+// The kind mirrors the exercise equipment: a set of weights always says for
+// itself what is lifted, which fields it has and which math it feeds.
 
 // Values in the units of the inventory, each range for one dumbbell.
 export interface DumbbellWeights {
+  kind: "dumbbell";
   units: WeightUnits;
   count: 1 | 2;
   ranges: DumbbellRange[];
@@ -41,21 +49,36 @@ export interface DumbbellRange {
   step: number;
 }
 
-export interface StepWeights {
+// An Olympic bar and the plate nominals available for it. Both sleeves load
+// the same and the bar is one, so the count is fixed and the base is
+// counted once in any total.
+export interface BarbellWeights {
+  kind: "barbell";
   units: WeightUnits;
-  base?: number;
-  // The weight a plate-loaded machine adds to its plates without being
-  // recorded: invisible in the diary, part of the load in the rep math.
-  frame?: number;
-  steps?: number | number[];
-  additional?: number;
-  count?: number;
+  base: number;
+  steps: number[];
 }
 
-export function isDumbbellWeights(
-  weights: PerformanceWeights | undefined,
-): weights is DumbbellWeights {
-  return weights !== undefined && "ranges" in weights;
+// A selectorized stack: every block carries its own first plate, the plates
+// within a block differ by one step, small add-ons give the additional step.
+export interface MachineWeights {
+  kind: "machine";
+  units: WeightUnits;
+  base: number;
+  steps: number;
+  additional?: number;
+  count: 1 | 2;
+}
+
+// Plates on the holders of a machine. The frame moves together with the
+// plates but is never recorded: invisible in the diary, part of the load in
+// the rep math.
+export interface PlatesWeights {
+  kind: "plates";
+  units: WeightUnits;
+  steps: number[];
+  frame?: number;
+  count: 1 | 2;
 }
 
 export function queryPerformanceById(

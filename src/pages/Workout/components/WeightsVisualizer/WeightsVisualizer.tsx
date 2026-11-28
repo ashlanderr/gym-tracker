@@ -1,8 +1,7 @@
 import {
   type EquipmentType,
-  isDumbbellWeights,
+  type MachineWeights,
   type PerformanceWeights,
-  type StepWeights,
   type WeightUnits,
 } from "../../../../db";
 import s from "./styles.module.scss";
@@ -27,9 +26,11 @@ export function WeightsVisualizer({
 }: WeightsVisualizerProps) {
   const ctor = computeWeights(weights, weightKg);
   const isInvalid = Math.abs(ctor.totalKg - weightKg) >= 1e-3;
-  const stepWeights = isDumbbellWeights(weights) ? undefined : weights;
-  const plates = Array.isArray(stepWeights?.steps) ? stepWeights.steps : [];
-  const rackHeight = plateHeight(Math.max(0, ...plates));
+  const nominals =
+    weights?.kind === "barbell" || weights?.kind === "plates"
+      ? weights.steps
+      : [];
+  const rackHeight = plateHeight(Math.max(0, ...nominals));
 
   const content = (() => {
     switch (equipment) {
@@ -40,7 +41,7 @@ export function WeightsVisualizer({
         return dumbbellWeights(ctor);
 
       case "machine":
-        return stackWeights(ctor, stepWeights);
+        return stackWeights(ctor, weights?.kind === "machine" ? weights : undefined);
 
       case "plates":
         return platesWeights(ctor, rackHeight);
@@ -121,7 +122,7 @@ function dumbbellWeights(ctor: WeightsConstructor) {
 // machine. Heavy weights scroll the bricks so a few stay below the pin.
 function stackWeights(
   ctor: WeightsConstructor,
-  weights: StepWeights | undefined,
+  weights: MachineWeights | undefined,
 ) {
   const base = ctor.base ?? 0;
   const tiles = ctor.steps?.find((s) => s.weight === weights?.steps);

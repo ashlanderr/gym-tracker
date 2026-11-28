@@ -213,19 +213,59 @@ test("replaces the dumbbell step with a range and leaves other weights", () => {
   migrate(doc);
   expect([...performances.values()].map((p) => p.get("weights"))).toEqual([
     {
+      kind: "dumbbell",
       units: "kg",
       count: 2,
       ranges: [{ from: 2.5, to: 40, step: 2.5 }],
       excluded: [],
     },
     {
+      kind: "dumbbell",
       units: "lbs",
       count: 1,
       ranges: [{ from: 5, to: 90, step: 5 }],
       excluded: [],
     },
-    weights[2],
-    weights[3],
+    { kind: "machine", units: "kg", base: 5, steps: 10, count: 1 },
+    { kind: "barbell", units: "kg", base: 20, steps: [5, 10] },
     undefined,
   ]);
+});
+
+test("splits the weights bag into the kinds of the equipment", () => {
+  const doc = new Y.Doc();
+  doc.getMap("meta").set("version", 5);
+  const performances = doc.getMap<Y.Map<unknown>>("performances");
+  const weights = [
+    {
+      units: "kg",
+      count: 2,
+      ranges: [{ from: 2, to: 10, step: 2 }],
+      excluded: [4],
+    },
+    { units: "kg", base: 5, steps: 5, additional: 2.5, count: 2 },
+    { units: "lbs", base: 20, steps: [5, 10, 20], count: 2 },
+    { units: "kg", steps: [2.5, 5], count: 1, frame: 20 },
+    { units: "kg" },
+  ];
+  for (const w of weights) {
+    performances.set(String(performances.size), new Y.Map([["weights", w]]));
+  }
+
+  migrate(doc);
+
+  expect([...performances.values()].map((p) => p.get("weights"))).toEqual([
+    {
+      kind: "dumbbell",
+      units: "kg",
+      count: 2,
+      ranges: [{ from: 2, to: 10, step: 2 }],
+      excluded: [4],
+    },
+    { kind: "machine", units: "kg", base: 5, steps: 5, additional: 2.5, count: 2 },
+    { kind: "barbell", units: "lbs", base: 20, steps: [5, 10, 20] },
+    { kind: "plates", units: "kg", steps: [2.5, 5], frame: 20, count: 1 },
+    undefined,
+  ]);
+  expect(readSchemaVersion(doc)).toBe(SCHEMA_VERSION);
 });

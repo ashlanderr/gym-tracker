@@ -11,11 +11,11 @@ import { INVENTORY_NOTE, INVENTORY_WHY } from "./constants.ts";
 import { InventorySection } from "../InventorySection";
 import { DumbbellRanges } from "../DumbbellRanges";
 import {
+  type BarbellWeights,
   type DumbbellWeights,
-  type EquipmentType,
-  isDumbbellWeights,
+  type MachineWeights,
   type PerformanceWeights,
-  type StepWeights,
+  type PlatesWeights,
   type WeightUnits,
 } from "../../../../db";
 import { EQUIPMENT_TRANSLATION, UNITS_SHORT } from "../../../constants.ts";
@@ -26,8 +26,8 @@ import {
   BARBELL_DEFAULT_BASE,
   DEFAULT_PLATES,
 } from "../constants.ts";
-import { assertNever, formatNumber } from "../../../../utils";
-import { initialWeights, validateWeights } from "./utils.ts";
+import { formatNumber } from "../../../../utils";
+import { defaultWeights, initialWeights, validateWeights } from "./utils.ts";
 
 export function WeightsSelector({
   equipment,
@@ -43,7 +43,7 @@ export function WeightsSelector({
   }, [equipment, weights]);
 
   const submitHandler = () => {
-    onSubmit(state);
+    if (state) onSubmit(state);
   };
 
   const isValid = validateWeights(equipment, state);
@@ -73,28 +73,26 @@ export function WeightsSelector({
             </button>,
           ]}
         />
-        {unitsSelector(state.units, (units) =>
-          setState(initialWeights(equipment, { units })),
-        )}
-        {buildBody(equipment, state, setState)}
+        {state &&
+          unitsSelector(state.units, (units) =>
+            setState(defaultWeights(equipment, units)),
+          )}
+        {buildBody(state, setState)}
       </div>
     </div>
   );
 }
 
 function buildBody(
-  equipment: EquipmentType,
-  weights: PerformanceWeights,
+  weights: PerformanceWeights | undefined,
   onChange: (weights: PerformanceWeights) => void,
 ) {
-  switch (equipment) {
-    case "none":
+  switch (weights?.kind) {
+    case undefined:
       return null;
 
     case "dumbbell":
-      return isDumbbellWeights(weights)
-        ? dumbbellWeights(weights, onChange)
-        : null;
+      return dumbbellWeights(weights, onChange);
 
     case "barbell":
       return barbellWeights(weights, onChange);
@@ -104,9 +102,6 @@ function buildBody(
 
     case "plates":
       return platesWeights(weights, onChange);
-
-    default:
-      assertNever(equipment);
   }
 }
 
@@ -117,13 +112,11 @@ function toggleArray<T>(array: T[], value: T): T[] {
 }
 
 function barbellWeights(
-  weights: StepWeights,
-  onChange: (weights: StepWeights) => void,
+  weights: BarbellWeights,
+  onChange: (weights: BarbellWeights) => void,
 ) {
   const units = weights.units;
-  const steps = Array.isArray(weights.steps) ? weights.steps : [];
   const defaultBase = BARBELL_DEFAULT_BASE[units];
-  const base = weights.base;
 
   return (
     <>
@@ -132,17 +125,17 @@ function barbellWeights(
         hint: `Обычно вес указан на самом грифе, стандартный олимпийский — ${formatNumber(defaultBase)} ${UNITS_SHORT[units]}.`,
         options: BARBELL_BASES[units],
         render: (value) => formatNumber(value),
-        isSelected: (value) => value === base,
-        toggle: (value) => onChange({ ...weights, base: value, count: 2 }),
+        isSelected: (value) => value === weights.base,
+        toggle: (value) => onChange({ ...weights, base: value }),
       })}
       {selector({
         label: "Доступные блины",
         hint: "Отметьте все блины на стойке — из них собирается вес подходов.",
         options: DEFAULT_PLATES[units],
         render: (value) => formatNumber(value),
-        isSelected: (value) => steps.includes(value),
+        isSelected: (value) => weights.steps.includes(value),
         toggle: (value) =>
-          onChange({ ...weights, steps: toggleArray(steps, value) }),
+          onChange({ ...weights, steps: toggleArray(weights.steps, value) }),
       })}
     </>
   );
@@ -173,16 +166,11 @@ function dumbbellWeights(
 }
 
 function machineWeights(
-  weights: StepWeights,
-  onChange: (weights: StepWeights) => void,
+  weights: MachineWeights,
+  onChange: (weights: MachineWeights) => void,
 ) {
   const stepOptions = [2.5, 5, 10, 15, 20];
-  const base = weights.base;
-  const steps = typeof weights.steps === "number" ? weights.steps : undefined;
-  const additional = weights.additional;
-  const count = weights.count;
-  const additionalOptions =
-    steps !== undefined ? stepOptions.filter((s) => s < steps) : [];
+  const additionalOptions = stepOptions.filter((s) => s < weights.steps);
 
   return (
     <>
@@ -191,7 +179,7 @@ function machineWeights(
         hint: "Сколько блоков используете одновременно. В тренировке записывайте суммарный вес.",
         options: [1, 2],
         render: (value) => formatNumber(value),
-        isSelected: (value) => count === value,
+        isSelected: (value) => weights.count === value,
         toggle: (value) => onChange({ ...weights, count: value }),
       })}
       {selector({
@@ -199,7 +187,7 @@ function machineWeights(
         hint: "Вес, указанный на верхней плитке в стеке.",
         options: stepOptions,
         render: (value) => formatNumber(value),
-        isSelected: (value) => base === value,
+        isSelected: (value) => weights.base === value,
         toggle: (value) => onChange({ ...weights, base: value }),
       })}
       {selector({
@@ -207,7 +195,7 @@ function machineWeights(
         hint: "Разница в весе между соседними плитками.",
         options: stepOptions,
         render: (value) => formatNumber(value),
-        isSelected: (value) => steps === value,
+        isSelected: (value) => weights.steps === value,
         toggle: (value) =>
           onChange({ ...weights, steps: value, additional: undefined }),
       })}
@@ -217,11 +205,11 @@ function machineWeights(
           hint: "Вес мелких гирек или ручек для точной настройки.",
           options: additionalOptions,
           render: (value) => formatNumber(value),
-          isSelected: (value) => additional === value,
+          isSelected: (value) => weights.additional === value,
           toggle: (value) =>
             onChange({
               ...weights,
-              additional: value !== additional ? value : undefined,
+              additional: value !== weights.additional ? value : undefined,
             }),
         })}
     </>
@@ -229,13 +217,9 @@ function machineWeights(
 }
 
 function platesWeights(
-  weights: StepWeights,
-  onChange: (weights: StepWeights) => void,
+  weights: PlatesWeights,
+  onChange: (weights: PlatesWeights) => void,
 ) {
-  const units = weights.units;
-  const steps = Array.isArray(weights.steps) ? weights.steps : [];
-  const count = weights.count;
-
   return (
     <>
       {selector({
@@ -243,22 +227,22 @@ function platesWeights(
         hint: "Сколько мест для установки блинов на тренажёре.",
         options: [1, 2],
         render: (value) => formatNumber(value),
-        isSelected: (value) => count === value,
+        isSelected: (value) => weights.count === value,
         toggle: (value) => onChange({ ...weights, count: value }),
       })}
       {selector({
         label: "Доступные блины",
         hint: "Отметьте все блины, которые навешивают на этот тренажёр, — из них собирается вес подходов.",
-        options: DEFAULT_PLATES[units],
+        options: DEFAULT_PLATES[weights.units],
         render: (value) => formatNumber(value),
-        isSelected: (value) => steps.includes(value),
+        isSelected: (value) => weights.steps.includes(value),
         toggle: (value) =>
-          onChange({ ...weights, steps: toggleArray(steps, value) }),
+          onChange({ ...weights, steps: toggleArray(weights.steps, value) }),
       })}
       {selector({
         label: "Вес тренажёра",
         hint: "Обычно указан на раме. Если не знаете — оставьте пустым: вес рамы учитывается только в прогрессии.",
-        options: BARBELL_BASES[units],
+        options: BARBELL_BASES[weights.units],
         render: (value) => formatNumber(value),
         isSelected: (value) => value === weights.frame,
         toggle: (value) =>

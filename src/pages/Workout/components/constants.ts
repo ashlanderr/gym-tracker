@@ -1,17 +1,21 @@
 import type {
+  BarbellWeights,
   DumbbellWeights,
-  StepWeights,
+  MachineWeights,
+  PlatesWeights,
   WeightUnits,
 } from "../../../db";
 
 export const DEFAULT_DUMBBELLS: Record<WeightUnits, DumbbellWeights> = {
   kg: {
+    kind: "dumbbell",
     units: "kg",
     count: 2,
     ranges: [{ from: 10, to: 40, step: 2 }],
     excluded: [],
   },
   lbs: {
+    kind: "dumbbell",
     units: "lbs",
     count: 2,
     ranges: [{ from: 5, to: 100, step: 5 }],
@@ -38,13 +42,15 @@ export const BARBELL_BASES: Record<WeightUnits, number[]> = {
 
 // A typical plate station: the common plates on both handles, the frame
 // weight left to the person because nobody knows it.
-export const DEFAULT_PLATE_RACK: Record<WeightUnits, StepWeights> = {
+export const DEFAULT_PLATE_RACK: Record<WeightUnits, PlatesWeights> = {
   kg: {
+    kind: "plates",
     units: "kg",
     steps: [1.25, 2.5, 5, 10, 20],
     count: 2,
   },
   lbs: {
+    kind: "plates",
     units: "lbs",
     steps: [2.5, 5, 10, 25, 35, 45],
     count: 2,
@@ -53,27 +59,27 @@ export const DEFAULT_PLATE_RACK: Record<WeightUnits, StepWeights> = {
 
 // A typical barbell station: an Olympic bar and the plates usually kept
 // with it, the 15 and 25 kg plates offered as options but not in the rack.
-export const DEFAULT_BARBELL: Record<WeightUnits, StepWeights> = {
+export const DEFAULT_BARBELL: Record<WeightUnits, BarbellWeights> = {
   kg: {
+    kind: "barbell",
     units: "kg",
     base: BARBELL_DEFAULT_BASE.kg,
     steps: [1.25, 2.5, 5, 10, 20],
-    count: 2,
   },
   lbs: {
+    kind: "barbell",
     units: "lbs",
     base: BARBELL_DEFAULT_BASE.lbs,
     steps: [2.5, 5, 10, 25, 35, 45],
-    count: 2,
   },
 };
 
-// A typical selectorized stack, single block: the plates change by a fixed
-// step from the first one, with the small add-on pins usually kept nearby.
-// Real machines vary a lot, so this is a starting point to fix later, not a
-// claim.
-export const DEFAULT_STACK: Record<WeightUnits, StepWeights> = {
+// A typical selectorized stack: the plates change by a fixed step from the
+// first one, with the small add-on pins usually kept nearby. Real machines
+// vary a lot, so this is a starting point to fix later, not a claim.
+export const DEFAULT_MACHINE: Record<WeightUnits, MachineWeights> = {
   kg: {
+    kind: "machine",
     units: "kg",
     base: 5,
     steps: 5,
@@ -81,6 +87,7 @@ export const DEFAULT_STACK: Record<WeightUnits, StepWeights> = {
     count: 1,
   },
   lbs: {
+    kind: "machine",
     units: "lbs",
     base: 10,
     steps: 10,

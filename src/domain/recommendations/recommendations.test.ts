@@ -1,4 +1,4 @@
-import type { PerformanceWeights } from "../../db";
+import type { PerformanceWeights, PlatesWeights } from "../../db";
 import { buildRecommendations } from "./recommendations.ts";
 import { computeRepRange, computeWorkingWeight } from "./working.ts";
 import type { CompletedSetData, DraftSetData } from "./types.ts";
@@ -6,10 +6,10 @@ import type { CompletedSetData, DraftSetData } from "./types.ts";
 const range = { min: 6, max: 8 };
 
 const barbell: PerformanceWeights = {
+  kind: "barbell",
   units: "kg",
   base: 20,
   steps: [1.25, 2.5, 5, 10, 20],
-  count: 2,
 };
 
 function working(weight: number, reps: number): CompletedSetData {
@@ -74,7 +74,12 @@ describe("back to the range", () => {
       computeWorkingWeight([working(0, 12), working(0, 5)], ten, {
         exerciseWeights: { type: "positive", selfWeightPercent: 100 },
         selfWeight: 80,
-        performanceWeights: { units: "kg", steps: [1.25, 2.5, 5, 10, 20] },
+        performanceWeights: {
+          kind: "plates",
+          units: "kg",
+          steps: [1.25, 2.5, 5, 10, 20],
+          count: 1,
+        },
       }),
     ).toBe(0);
   });
@@ -207,7 +212,8 @@ describe("placeholders", () => {
 });
 
 describe("machine frame weight", () => {
-  const rack: PerformanceWeights = {
+  const rack: PlatesWeights = {
+    kind: "plates",
     units: "kg",
     steps: [1.25, 2.5, 5, 10, 20],
     count: 2,
@@ -240,12 +246,13 @@ describe("machine frame weight", () => {
   });
 
   test("assisting plates stay on their side of the body", () => {
-    const assisting = {
+    const assisting: PerformanceWeights = {
+      kind: "plates",
       units: "kg",
       steps: [2.5, 5, 10, 20],
       count: 1,
       frame: 20,
-    } as PerformanceWeights;
+    };
     const context = {
       exerciseWeights: { type: "negative", selfWeightPercent: 100 } as const,
       selfWeight: 80,
@@ -275,6 +282,7 @@ describe("machine frame weight", () => {
 
 describe("dumbbells", () => {
   const dumbbells: PerformanceWeights = {
+    kind: "dumbbell",
     units: "kg",
     count: 2,
     ranges: [{ from: 10, to: 20, step: 2 }],

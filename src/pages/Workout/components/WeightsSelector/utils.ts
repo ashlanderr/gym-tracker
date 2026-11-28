@@ -1,116 +1,67 @@
 import {
   type EquipmentType,
-  isDumbbellWeights,
   type PerformanceWeights,
-  type StepWeights,
+  type WeightUnits,
 } from "../../../../db";
 import { availableDumbbells } from "../../../../domain";
-import { assertNever } from "../../../../utils";
 import {
   DEFAULT_BARBELL,
   DEFAULT_DUMBBELLS,
+  DEFAULT_MACHINE,
   DEFAULT_PLATE_RACK,
-  DEFAULT_STACK,
 } from "../constants.ts";
 
-// A dumbbell inventory starts from the defaults, the barbell, the plate
-// station and the machine from typical assembled sets, everything else from
-// the units alone, with every field to pick.
+// Stored weights that already carry the equipment's kind are kept as they
+// are, everything else starts from the typical assembled set for that
+// equipment.
 export function initialWeights(
   equipment: EquipmentType,
   weights: PerformanceWeights | undefined,
-): PerformanceWeights {
-  const units = weights?.units ?? "kg";
-  if (equipment === "dumbbell") {
-    return isDumbbellWeights(weights) ? weights : DEFAULT_DUMBBELLS[units];
-  }
-  if (equipment === "barbell") {
-    return isBarbellSet(weights) ? weights : DEFAULT_BARBELL[units];
-  }
-  if (equipment === "plates") {
-    return hasPlates(weights) ? weights : DEFAULT_PLATE_RACK[units];
-  }
-  if (equipment === "machine") {
-    return isStackSet(weights) ? weights : DEFAULT_STACK[units];
-  }
-  return weights && !isDumbbellWeights(weights) ? weights : { units };
+): PerformanceWeights | undefined {
+  if (weights?.kind === equipment) return weights;
+  return defaultWeights(equipment, weights?.units ?? "kg");
 }
 
-// A rack of plates counts as picked once the plates are chosen: the frame
-// weight is optional, its absence is a choice, not a half-empty state.
-function hasPlates(
-  weights: PerformanceWeights | undefined,
-): weights is StepWeights {
-  return (
-    weights !== undefined &&
-    !isDumbbellWeights(weights) &&
-    Array.isArray(weights.steps) &&
-    weights.steps.length !== 0
-  );
-}
-
-// A barbell counts as picked once it has both the bar and its plates.
-function isBarbellSet(
-  weights: PerformanceWeights | undefined,
-): weights is StepWeights {
-  return hasPlates(weights) && weights.base !== undefined;
-}
-
-// A stack counts as picked once it has both the first plate and its step.
-function isStackSet(
-  weights: PerformanceWeights | undefined,
-): weights is StepWeights {
-  return (
-    weights !== undefined &&
-    !isDumbbellWeights(weights) &&
-    weights.base !== undefined &&
-    typeof weights.steps === "number"
-  );
-}
-
-export function validateWeights(
+export function defaultWeights(
   equipment: EquipmentType,
-  weights: PerformanceWeights,
-): boolean {
-  if (isDumbbellWeights(weights)) {
-    return equipment === "dumbbell" && availableDumbbells(weights).length !== 0;
-  }
-
+  units: WeightUnits,
+): PerformanceWeights | undefined {
   switch (equipment) {
     case "none":
-      return true;
+      return undefined;
 
     case "dumbbell":
-      return false;
+      return DEFAULT_DUMBBELLS[units];
 
     case "barbell":
-      return (
-        weights.base !== undefined &&
-        Array.isArray(weights.steps) &&
-        weights.steps.length !== 0 &&
-        weights.additional === undefined &&
-        weights.frame === undefined &&
-        weights.count === 2
-      );
+      return DEFAULT_BARBELL[units];
 
     case "machine":
-      return (
-        weights.base !== undefined &&
-        typeof weights.steps === "number" &&
-        weights.frame === undefined &&
-        weights.count !== undefined
-      );
+      return DEFAULT_MACHINE[units];
 
     case "plates":
-      return (
-        weights.base === undefined &&
-        Array.isArray(weights.steps) &&
-        weights.steps.length !== 0 &&
-        weights.additional === undefined &&
-        weights.count !== undefined
-      );
+      return DEFAULT_PLATE_RACK[units];
+  }
+}
 
-    default:
-      assertNever(equipment);
+// The kinds carry their fields, so only real incompleteness is left to
+// check: an inventory that assembles no weight is no inventory.
+export function validateWeights(
+  equipment: EquipmentType,
+  weights: PerformanceWeights | undefined,
+): boolean {
+  if (equipment === "none") return true;
+  if (weights === undefined || weights.kind !== equipment) return false;
+
+  switch (weights.kind) {
+    case "dumbbell":
+      return availableDumbbells(weights).length !== 0;
+
+    case "barbell":
+    case "plates":
+      return weights.steps.length !== 0;
+
+    case "machine":
+      return true;
   }
 }

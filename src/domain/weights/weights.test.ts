@@ -14,6 +14,7 @@ import type { WeightsConstructor } from "./types.ts";
 
 test("round plate weights", () => {
   const plateWeights: PerformanceWeights = {
+    kind: "plates",
     units: "kg",
     steps: [5, 10, 20],
     count: 1,
@@ -75,9 +76,11 @@ test("round plate weights", () => {
 
 test("round machine weights", () => {
   const machineWeights: PerformanceWeights = {
+    kind: "machine",
     units: "kg",
     base: 0,
     steps: 5,
+    count: 1,
   };
 
   expect(snapWeightKg(machineWeights, 10)).toEqual(10);
@@ -89,6 +92,7 @@ test("round machine weights", () => {
 
 test("every block of a dual stack carries its own first plate", () => {
   const dual: PerformanceWeights = {
+    kind: "machine",
     units: "kg",
     base: 5,
     steps: 5,
@@ -108,18 +112,41 @@ test("every block of a dual stack carries its own first plate", () => {
 
 test("minimum weight is the empty bar or the lightest weight put together", () => {
   expect(
-    minimumWeightKg({ units: "kg", base: 20, steps: [1.25, 2.5], count: 2 }),
+    minimumWeightKg({
+      kind: "barbell",
+      units: "kg",
+      base: 20,
+      steps: [1.25, 2.5],
+    }),
   ).toEqual(20);
-  expect(minimumWeightKg({ units: "kg", steps: 2, count: 2 })).toEqual(4);
-  expect(minimumWeightKg({ units: "kg", base: 0, steps: 5 })).toEqual(5);
+  expect(
+    minimumWeightKg({
+      kind: "machine",
+      units: "kg",
+      base: 0,
+      steps: 2,
+      count: 2,
+    }),
+  ).toEqual(4);
+  expect(
+    minimumWeightKg({
+      kind: "machine",
+      units: "kg",
+      base: 0,
+      steps: 5,
+      count: 1,
+    }),
+  ).toEqual(5);
 });
 
 test("round machine weights with additional weight 1", () => {
   const machineWeights: PerformanceWeights = {
+    kind: "machine",
     units: "lbs",
     base: 10,
     steps: 15,
     additional: 5,
+    count: 1,
   };
 
   const weightKg = unitsToKg(110, "lbs");
@@ -140,23 +167,27 @@ test("round machine weights with additional weight 1", () => {
   expect(actual).toEqual(expected);
 });
 
-test("round machine weights with additional weight 2", () => {
-  const machineWeights: PerformanceWeights = {
+test("barbell weights round onto both sleeves", () => {
+  const barbell: PerformanceWeights = {
+    kind: "barbell",
     units: "lbs",
     base: 10,
     steps: [5, 15],
   };
 
   const weightKg = unitsToKg(114, "lbs");
-  const roundedKg = unitsToKg(115, "lbs");
-  const actual = computeWeights(machineWeights, weightKg);
+  const roundedKg = unitsToKg(110, "lbs");
+  const actual = computeWeights(barbell, weightKg);
 
   const expected: WeightsConstructor = {
     units: "lbs",
     base: 10,
-    steps: [{ weight: 15, count: 7 }],
-    count: 1,
-    totalUnits: 115,
+    steps: [
+      { weight: 15, count: 3 },
+      { weight: 5, count: 1 },
+    ],
+    count: 2,
+    totalUnits: 110,
     totalKg: roundedKg,
   };
 
@@ -186,6 +217,7 @@ test("weight in pounds is shown as it was picked, not as stored kilograms", () =
 });
 
 const dumbbells: PerformanceWeights = {
+  kind: "dumbbell",
   units: "kg",
   count: 2,
   ranges: [
