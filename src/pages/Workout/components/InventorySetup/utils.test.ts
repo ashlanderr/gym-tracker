@@ -121,7 +121,6 @@ describe("findCopySource", () => {
     order: 0,
     startedAt,
     weights,
-    program: "p",
   });
 
   test("picks the latest with the matching kind", () => {

@@ -9,7 +9,6 @@ function performance(id: string, order: number): Performance {
     exercise: id,
     order,
     startedAt: 0,
-    program: undefined,
   };
 }
 

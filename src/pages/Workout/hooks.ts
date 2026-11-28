@@ -53,7 +53,6 @@ export function usePerformanceSets(performance: Performance): PerformanceSets {
     store,
     performance.exercise,
     performance.startedAt,
-    performance.program,
   );
 
   const prevSets = useQuerySetsByPerformance(

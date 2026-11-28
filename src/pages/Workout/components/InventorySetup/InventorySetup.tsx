@@ -9,7 +9,7 @@ import {
   useModalStack,
   useStore,
 } from "../../../../components";
-import { DEFAULT_WEIGHT_UNITS, useQueryProgramHistory } from "../../../../db";
+import { DEFAULT_WEIGHT_UNITS, useQueryExerciseHistory } from "../../../../db";
 import { defaultWeights } from "../WeightsSelector/utils.ts";
 import { WeightsSelectorModal } from "../WeightsSelectorModal";
 import {
@@ -35,7 +35,7 @@ export function InventorySetup({
 
   const defaults = defaultWeights(equipment, DEFAULT_WEIGHT_UNITS);
 
-  const history = useQueryProgramHistory(store, performance);
+  const history = useQueryExerciseHistory(store, performance);
   const source = findCopySource(history, equipment);
 
   const manualHandler = async () => {

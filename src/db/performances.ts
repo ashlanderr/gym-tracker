@@ -3,6 +3,7 @@ import {
   deleteEntity,
   getEntity,
   insertEntity,
+  liveOnly,
   maxBy,
   queryCollection,
   useQueryCollection,
@@ -18,7 +19,7 @@ export interface Performance {
   startedAt: number;
   weights?: PerformanceWeights;
   timer?: number;
-  program: string | undefined;
+  archived?: true;
 }
 
 export type WeightUnits = "kg" | "lbs";
@@ -96,6 +97,7 @@ export function queryPerformancesByWorkout(
     collection(store.personal, "performances"),
     {
       workout: { eq: workout },
+      ...liveOnly,
     },
   );
   return [...performances].sort((a, b) => a.order - b.order);
@@ -109,6 +111,7 @@ export function useQueryPerformancesByWorkout(
     collection: collection(store.personal, "performances"),
     filter: {
       workout: { eq: workout },
+      ...liveOnly,
     },
     deps: [workout],
   });
@@ -118,15 +121,14 @@ export function useQueryPerformancesByWorkout(
 export function queryPreviousPerformance(
   store: Store,
   exercise: string,
-  program: string | undefined,
   startedAt: number,
 ): Performance | null {
   const entities = queryCollection<Performance>(
     collection(store.personal, "performances"),
     {
       exercise: { eq: exercise },
-      program: { eq: program },
       startedAt: { lt: startedAt },
+      ...liveOnly,
     },
   );
   return maxBy(entities, (a, b) => a.startedAt - b.startedAt);
@@ -136,16 +138,15 @@ export function useQueryPreviousPerformance(
   store: Store,
   exercise: string,
   startedAt: number,
-  program: string | undefined,
 ): Performance | null {
   const entities = useQueryCollection<Performance>({
     collection: collection(store.personal, "performances"),
     filter: {
       exercise: { eq: exercise },
       startedAt: { lt: startedAt },
-      program: { eq: program },
+      ...liveOnly,
     },
-    deps: [exercise, startedAt, program],
+    deps: [exercise, startedAt],
   });
   return maxBy(entities, (a, b) => a.startedAt - b.startedAt);
 }
@@ -153,31 +154,31 @@ export function useQueryPreviousPerformance(
 export function useQueryPerformancesByExercise(
   store: Store,
   exercise: string,
-  program: string | undefined,
 ): Performance[] {
   return useQueryCollection({
     collection: collection(store.personal, "performances"),
     filter: {
       exercise: { eq: exercise },
-      program: { eq: program },
+      ...liveOnly,
     },
-    deps: [exercise, program],
+    deps: [exercise],
   });
 }
 
-// Performances of the same program started no later than the given one:
+// Live performances of the same exercise started no later than the given one:
 // where an inventory was set up before, the copy option looks here.
-export function useQueryProgramHistory(
+export function useQueryExerciseHistory(
   store: Store,
   performance: Performance,
 ): Performance[] {
   const performances = useQueryCollection<Performance>({
     collection: collection(store.personal, "performances"),
     filter: {
-      program: { eq: performance.program },
+      exercise: { eq: performance.exercise },
       startedAt: { le: performance.startedAt },
+      ...liveOnly,
     },
-    deps: [performance.program, performance.startedAt],
+    deps: [performance.exercise, performance.startedAt],
   });
   return performances.filter((p) => p.id !== performance.id);
 }

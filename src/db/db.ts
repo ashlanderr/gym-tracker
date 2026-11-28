@@ -12,6 +12,10 @@ type Filter<E> = {
   [K in keyof E]?: Op<E[K]>;
 };
 
+// Soft delete lives in the flag: every list query filters with this, so
+// hidden history disappears from the whole app at once.
+export const liveOnly = { archived: { ne: true } } as const;
+
 export type Collection = Y.Map<Y.Map<any>>;
 
 export function collection(doc: Y.Doc, collection: string): Collection {

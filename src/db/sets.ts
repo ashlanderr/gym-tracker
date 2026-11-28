@@ -2,6 +2,7 @@ import {
   collection,
   deleteEntity,
   insertEntity,
+  liveOnly,
   queryCollection,
   useQueryCollection,
 } from "./db.ts";
@@ -22,6 +23,7 @@ export interface DraftSet {
   weight: number | undefined;
   reps: number | undefined;
   completed: false;
+  archived?: true;
 }
 
 export interface CompletedSet {
@@ -36,6 +38,7 @@ export interface CompletedSet {
   reps: number;
   completed: true;
   hint?: SetHint;
+  archived?: true;
 }
 
 // What the empty set suggested when it was done, to compare the plan with
@@ -48,6 +51,7 @@ export interface SetHint {
 export function querySetsByWorkout(store: Store, workout: string): Set[] {
   return queryCollection(collection(store.personal, "sets"), {
     workout: { eq: workout },
+    ...liveOnly,
   });
 }
 
@@ -56,6 +60,7 @@ export function useQuerySetsByWorkout(store: Store, workout: string): Set[] {
     collection: collection(store.personal, "sets"),
     filter: {
       workout: { eq: workout },
+      ...liveOnly,
     },
     deps: [workout],
   });
@@ -67,6 +72,7 @@ export function querySetsByPerformance(
 ): Set[] {
   const sets = queryCollection<Set>(collection(store.personal, "sets"), {
     performance: { eq: performance },
+    ...liveOnly,
   });
   return [...sets].sort((a, b) => a.order - b.order);
 }
@@ -79,6 +85,7 @@ export function useQuerySetsByPerformance(
     collection: collection(store.personal, "sets"),
     filter: {
       performance: { eq: performance },
+      ...liveOnly,
     },
     deps: [performance],
   });
@@ -90,6 +97,7 @@ export function useQuerySetsByExercise(store: Store, exercise: string): Set[] {
     collection: collection(store.personal, "sets"),
     filter: {
       exercise: { eq: exercise },
+      ...liveOnly,
     },
     deps: [exercise],
   });

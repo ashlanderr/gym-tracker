@@ -4,7 +4,6 @@ import {
   useQueryWorkoutById,
   useQueryPerformancesByWorkout,
   useQuerySetsByWorkout,
-  useQueryProgramById,
 } from "../../db";
 import type { WorkoutParams } from "./types.ts";
 import { usePageParams, useClock } from "../hooks.ts";
@@ -12,7 +11,6 @@ import { useNavigate } from "react-router";
 import {
   ChooseExerciseModal,
   CompleteWorkoutModal,
-  ChooseProgramBottomSheet,
   Performance,
   useActiveTimer,
 } from "./components";
@@ -27,7 +25,6 @@ import {
 import {
   completeWorkout,
   addPerformance,
-  setWorkoutProgram,
   findNextSet,
   groupSets,
 } from "../../domain";
@@ -39,7 +36,6 @@ export function Workout() {
   const navigate = useNavigate();
   const { pushModal } = useModalStack();
   const workout = useQueryWorkoutById(store, workoutId);
-  const program = useQueryProgramById(store, workout?.program ?? "");
   const clock = useClock(
     workout?.startedAt ?? null,
     workout?.completedAt ?? null,
@@ -69,23 +65,12 @@ export function Workout() {
     }
   };
 
-  const handleSelectProgram = async () => {
-    if (!workout) return;
-    const result = await pushModal(ChooseProgramBottomSheet, {
-      current: program ?? null,
-    });
-    if (result !== undefined) {
-      setWorkoutProgram(store, workout, result ?? undefined);
-    }
-  };
-
   return (
     <div className={s.root} ref={scrollRef}>
       <PageHeader
-        kicker={`Тренировка · ${program?.name ?? "Базовая"}`}
+        kicker="Тренировка"
         title={<Marquee>{workout?.name ?? "Тренировка"}</Marquee>}
         onBack={() => navigate(-1)}
-        onTitleClick={handleSelectProgram}
         right={
           <HeaderButton primary onClick={completeHandler}>
             {workout?.completedAt ? "Обновить" : "Закончить"}

@@ -11,15 +11,12 @@ import {
   querySetsByWorkout,
   deleteRecord,
   deleteWorkout,
-  updatePerformance,
-  type Program,
-  querySetsByPerformance,
   queryWorkoutsByRepeat,
   maxBy,
   type WorkoutRepeat,
 } from "../db";
 import { addPerformance } from "./performances.ts";
-import { MEDAL_RECORDS, updateRecords } from "./records.ts";
+import { MEDAL_RECORDS } from "./records.ts";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -47,7 +44,6 @@ export function duplicateWorkout(store: Store, oldWorkout: Workout): Workout {
   newWorkout = updateWorkout(store, {
     ...newWorkout,
     name: oldWorkout.name,
-    program: oldWorkout.program,
     repeat: oldWorkout.repeat,
   });
 
@@ -102,29 +98,6 @@ export function completeWorkout(
   });
 
   return workout;
-}
-
-export function setWorkoutProgram(
-  store: Store,
-  workout: Workout,
-  program: Program | undefined,
-): Workout {
-  const performances = queryPerformancesByWorkout(store, workout.id);
-
-  for (const performance of performances) {
-    updatePerformance(store, {
-      ...performance,
-      program: program?.id,
-    });
-
-    const [set] = querySetsByPerformance(store, performance.id);
-    if (set) updateRecords(store, set);
-  }
-
-  return updateWorkout(store, {
-    ...workout,
-    program: program?.id,
-  });
 }
 
 // The rule lives on the latest repeat, so that is the one to change. Stopping

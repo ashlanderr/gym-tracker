@@ -24,7 +24,6 @@ function performance(
     exercise,
     order: 0,
     startedAt: 0,
-    program: undefined,
     weights,
   };
 }

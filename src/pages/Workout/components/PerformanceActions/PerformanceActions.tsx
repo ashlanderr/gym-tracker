@@ -33,9 +33,7 @@ export function PerformanceActions({
   const historyHandler = async () => {
     if (exercise) {
       await onCancel();
-      navigate(
-        `/exercises/${exercise.id}/history?program=${performance.program || ""}`,
-      );
+      navigate(`/exercises/${exercise.id}/history`);
     }
   };
 

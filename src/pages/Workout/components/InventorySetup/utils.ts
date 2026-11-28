@@ -61,7 +61,7 @@ export function summarizeWeights(weights: PerformanceWeights): string {
 }
 
 // The newest stored inventory of the same kind: everything the query kept
-// already belongs to the program and started no later than the performance.
+// is live and started no later than the performance.
 export function findCopySource(
   performances: Performance[],
   equipment: EquipmentType,

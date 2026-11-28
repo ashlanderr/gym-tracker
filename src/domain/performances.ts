@@ -28,7 +28,6 @@ export function addPerformance(
   const prevPerformance = queryPreviousPerformance(
     store,
     exercise,
-    workout.program,
     workout.startedAt,
   );
 
@@ -44,7 +43,6 @@ export function addPerformance(
     startedAt: workout.startedAt,
     weights: prevPerformance?.weights,
     timer: prevPerformance?.timer,
-    program: workout.program,
   });
 
   if (prevSets) {

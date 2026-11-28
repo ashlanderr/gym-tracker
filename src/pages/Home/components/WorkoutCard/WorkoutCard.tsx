@@ -7,7 +7,6 @@ import {
   type CompletedSet,
   queryExerciseById,
   useQueryPerformancesByWorkout,
-  useQueryProgramById,
   useQuerySetsByWorkout,
   type Workout,
 } from "../../../../db";
@@ -28,14 +27,12 @@ import type {
 } from "./types.ts";
 
 export function WorkoutCard({ workout, onClick }: WorkoutCardProps) {
-  const { exercises, program } = useWorkoutDetails(workout);
+  const { exercises } = useWorkoutDetails(workout);
   const time = `${TIME_FORMATTER.format(workout.startedAt)}–${TIME_FORMATTER.format(workout.completedAt!)}`;
 
   return (
     <div className={s.root} onClick={onClick}>
-      <div className={s.kicker}>
-        {program ? `${time} · ${program.name}` : time}
-      </div>
+      <div className={s.kicker}>{time}</div>
       <div className={s.name}>{workout.name}</div>
       <Exercises exercises={exercises} />
       <div className={s.stats}>
@@ -68,7 +65,7 @@ export function ActiveWorkoutCard({
   onContinue,
   onCancel,
 }: ActiveWorkoutCardProps) {
-  const { exercises, program, sets } = useWorkoutDetails(workout);
+  const { exercises, sets } = useWorkoutDetails(workout);
   const clock = useClock(workout.startedAt, null);
   const done = sets.filter((set): set is CompletedSet => set.completed);
   const volume = done.reduce((v, set) => v + set.weight * set.reps, 0);
@@ -76,9 +73,7 @@ export function ActiveWorkoutCard({
 
   return (
     <div className={clsx(s.root, s.active)}>
-      <div className={clsx(s.kicker, s.live)}>
-        {program ? `${since} · ${program.name}` : since}
-      </div>
+      <div className={clsx(s.kicker, s.live)}>{since}</div>
       <div className={s.name}>{workout.name}</div>
       <Exercises exercises={exercises} progress />
       <div className={s.stats}>
@@ -150,11 +145,9 @@ function useWorkoutDetails(workout: Workout) {
   const store = useStore();
   const performances = useQueryPerformancesByWorkout(store, workout.id);
   const sets = useQuerySetsByWorkout(store, workout.id);
-  const program = useQueryProgramById(store, workout.program ?? "");
 
   return {
     exercises: summarizeExercises(performances, sets),
-    program,
     sets,
   };
 }

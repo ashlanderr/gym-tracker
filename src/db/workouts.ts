@@ -3,6 +3,7 @@ import {
   deleteEntity,
   getEntity,
   insertEntity,
+  liveOnly,
   queryCollection,
   useGetEntity,
   useQueryCollection,
@@ -18,7 +19,8 @@ export interface Workout {
   volume?: number;
   sets?: number;
   records?: number;
-  program?: string;
+  // Soft delete: set on workouts of a bygone era, invisible to every query.
+  archived?: true;
   repeat?: WorkoutRepeat;
 }
 
@@ -48,6 +50,7 @@ export function useQueryCompletedWorkouts(store: Store): Workout[] {
     collection: collection(store.personal, "workouts"),
     filter: {
       completedAt: { ne: null },
+      ...liveOnly,
     },
     deps: [],
   });
@@ -57,7 +60,7 @@ export function useQueryCompletedWorkouts(store: Store): Workout[] {
 export function queryWorkoutsByRepeat(store: Store, id: string): Workout[] {
   return queryCollection<Workout>(
     collection(store.personal, "workouts"),
-    {},
+    liveOnly,
   ).filter((w) => w.repeat?.id === id);
 }
 
@@ -66,6 +69,7 @@ export function useQueryActiveWorkouts(store: Store): Workout[] {
     collection: collection(store.personal, "workouts"),
     filter: {
       completedAt: { eq: null },
+      ...liveOnly,
     },
     deps: [],
   });
