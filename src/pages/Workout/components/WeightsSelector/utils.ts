@@ -6,10 +6,15 @@ import {
 } from "../../../../db";
 import { availableDumbbells } from "../../../../domain";
 import { assertNever } from "../../../../utils";
-import { DEFAULT_BARBELL, DEFAULT_DUMBBELLS } from "../constants.ts";
+import {
+  DEFAULT_BARBELL,
+  DEFAULT_DUMBBELLS,
+  DEFAULT_PLATE_RACK,
+} from "../constants.ts";
 
-// A dumbbell inventory starts from the defaults, the barbell from a typical
-// assembled set, the others from the units alone, with every field to pick.
+// A dumbbell inventory starts from the defaults, the barbell and the plate
+// station from typical assembled sets, the machines from the units alone,
+// with every field to pick.
 export function initialWeights(
   equipment: EquipmentType,
   weights: PerformanceWeights | undefined,
@@ -21,20 +26,30 @@ export function initialWeights(
   if (equipment === "barbell") {
     return isBarbellSet(weights) ? weights : DEFAULT_BARBELL[units];
   }
+  if (equipment === "plates") {
+    return hasPlates(weights) ? weights : DEFAULT_PLATE_RACK[units];
+  }
   return weights && !isDumbbellWeights(weights) ? weights : { units };
+}
+
+// A rack of plates counts as picked once the plates are chosen: the frame
+// weight is optional, its absence is a choice, not a half-empty state.
+function hasPlates(
+  weights: PerformanceWeights | undefined,
+): weights is StepWeights {
+  return (
+    weights !== undefined &&
+    !isDumbbellWeights(weights) &&
+    Array.isArray(weights.steps) &&
+    weights.steps.length !== 0
+  );
 }
 
 // A barbell counts as picked once it has both the bar and its plates.
 function isBarbellSet(
   weights: PerformanceWeights | undefined,
 ): weights is StepWeights {
-  return (
-    weights !== undefined &&
-    !isDumbbellWeights(weights) &&
-    weights.base !== undefined &&
-    Array.isArray(weights.steps) &&
-    weights.steps.length !== 0
-  );
+  return hasPlates(weights) && weights.base !== undefined;
 }
 
 export function validateWeights(
@@ -58,6 +73,7 @@ export function validateWeights(
         Array.isArray(weights.steps) &&
         weights.steps.length !== 0 &&
         weights.additional === undefined &&
+        weights.frame === undefined &&
         weights.count === 2
       );
 
@@ -65,6 +81,7 @@ export function validateWeights(
       return (
         weights.base !== undefined &&
         typeof weights.steps === "number" &&
+        weights.frame === undefined &&
         weights.count !== undefined
       );
 

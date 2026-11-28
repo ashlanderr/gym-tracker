@@ -21,30 +21,6 @@
   color: #4d94ff;
 }
 
-.preview {
-  padding: 20px 12px;
-  border: 1px solid #2a2a2a;
-  border-radius: 12px;
-  background: #0f0f0f;
-}
-
-.previewLabel {
-  margin-bottom: 16px;
-  display: flex;
-  justify-content: space-between;
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #6d6d6d;
-}
-
-.previewWeight {
-  color: #fff;
-  letter-spacing: 0;
-  text-transform: none;
-  font-variant-numeric: tabular-nums;
-}
-
 .chips {
   display: flex;
   flex-wrap: wrap;

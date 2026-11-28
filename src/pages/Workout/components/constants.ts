@@ -36,6 +36,21 @@ export const BARBELL_BASES: Record<WeightUnits, number[]> = {
   lbs: [15, 25, 35, BARBELL_DEFAULT_BASE.lbs],
 };
 
+// A typical plate station: the common plates on both handles, the frame
+// weight left to the person because nobody knows it.
+export const DEFAULT_PLATE_RACK: Record<WeightUnits, StepWeights> = {
+  kg: {
+    units: "kg",
+    steps: [1.25, 2.5, 5, 10, 20],
+    count: 2,
+  },
+  lbs: {
+    units: "lbs",
+    steps: [2.5, 5, 10, 25, 35, 45],
+    count: 2,
+  },
+};
+
 // A typical barbell station: an Olympic bar and the plates usually kept
 // with it, the 15 and 25 kg plates offered as options but not in the rack.
 export const DEFAULT_BARBELL: Record<WeightUnits, StepWeights> = {

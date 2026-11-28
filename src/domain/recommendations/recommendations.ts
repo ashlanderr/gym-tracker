@@ -5,7 +5,13 @@ import type {
 } from "./types.ts";
 import { WARM_UP_SETS } from "./constants.ts";
 import { computeRepRange, computeWorkingWeight } from "./working.ts";
-import { addSelfWeight, snapWeightKg, subtractSelfWeight } from "../weights";
+import {
+  addSelfWeight,
+  frameWeightKg,
+  removeFrame,
+  snapWeightKg,
+  subtractSelfWeight,
+} from "../weights";
 
 // What empty sets suggest: the plan of the exercise. The first working set
 // gets the working weight of the last time, raised or rolled back. Every next
@@ -64,11 +70,15 @@ function computeWarmUpSet(
   }
 
   const { exerciseWeights, selfWeight, performanceWeights } = params;
-  const warmUpMax = addSelfWeight(exerciseWeights, selfWeight, working.weight);
-  const weight = subtractSelfWeight(
-    exerciseWeights,
-    selfWeight,
-    warmUpMax * template.weight,
+  const load = working.weight + frameWeightKg(performanceWeights);
+  const warmUpMax = addSelfWeight(exerciseWeights, selfWeight, load);
+  const weight = removeFrame(
+    performanceWeights,
+    subtractSelfWeight(
+      exerciseWeights,
+      selfWeight,
+      warmUpMax * template.weight,
+    ),
   );
 
   return {

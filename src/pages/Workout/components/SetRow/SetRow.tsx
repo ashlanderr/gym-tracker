@@ -91,7 +91,6 @@ export function SetRow({
       const weights = await pushModal(WeightsSelectorModal, {
         equipment,
         weights: undefined,
-        previewKg: undefined,
       });
       if (!weights) return;
       updatePerformance(store, { ...performance, weights });

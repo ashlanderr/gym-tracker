@@ -1,10 +1,12 @@
 import { DEFAULT_EXERCISE_WEIGHT, DEFAULT_WEIGHT_UNITS } from "../../db";
 import {
   addSelfWeight,
+  frameWeightKg,
   MANUAL_WEIGHT_STEP,
   minimumWeightKg,
   oneRepMaxToReps,
   oneRepMaxToWeight,
+  removeFrame,
   snapWeightKg,
   stepWeightKg,
   subtractSelfWeight,
@@ -59,10 +61,13 @@ function backToRange(
   if (type !== "full" && selfWeight === undefined) return undefined;
 
   const oneRepMax = volumeToOneRepMax(full(context, set.weight), set.reps);
-  const weight = subtractSelfWeight(
-    exerciseWeights,
-    selfWeight,
-    oneRepMaxToWeight(oneRepMax, reps.min),
+  const weight = removeFrame(
+    performanceWeights,
+    subtractSelfWeight(
+      exerciseWeights,
+      selfWeight,
+      oneRepMaxToWeight(oneRepMax, reps.min),
+    ),
   );
   const lighter = type === "negative" ? "ceil" : "floor";
 
@@ -124,5 +129,9 @@ function stepLoad(context: WeightContext, weight: number): number {
 }
 
 function full(context: WeightContext, weight: number): number {
-  return addSelfWeight(context.exerciseWeights, context.selfWeight, weight);
+  return addSelfWeight(
+    context.exerciseWeights,
+    context.selfWeight,
+    weight + frameWeightKg(context.performanceWeights),
+  );
 }

@@ -8,8 +8,6 @@ import {
 } from "../../../../components";
 import { WhySheet } from "../WhySheet";
 import { INVENTORY_NOTE, INVENTORY_WHY } from "./constants.ts";
-import { formatWeightUnits, snapWeightKg } from "../../../../domain";
-import { WeightsVisualizer } from "../WeightsVisualizer";
 import { InventorySection } from "../InventorySection";
 import { DumbbellRanges } from "../DumbbellRanges";
 import {
@@ -34,7 +32,6 @@ import { initialWeights, validateWeights } from "./utils.ts";
 export function WeightsSelector({
   equipment,
   weights,
-  previewKg,
   onCancel,
   onSubmit,
 }: WeightsSelectorProps) {
@@ -50,13 +47,6 @@ export function WeightsSelector({
   };
 
   const isValid = validateWeights(equipment, state);
-  // Barbells assemble from one fixed rack, so the preview only shows where
-  // the person picks the parts themselves: machines and plate stations.
-  const hasPreview =
-    previewKg !== undefined &&
-    isValid &&
-    equipment !== "dumbbell" &&
-    equipment !== "barbell";
 
   return (
     <div className={s.root}>
@@ -83,22 +73,6 @@ export function WeightsSelector({
             </button>,
           ]}
         />
-        {hasPreview && (
-          <div className={s.preview}>
-            <div className={s.previewLabel}>
-              <span>Как собрать</span>
-              <span className={s.previewWeight}>
-                {formatWeightUnits(snapWeightKg(state, previewKg), state.units)}{" "}
-                {UNITS_SHORT[state.units]}
-              </span>
-            </div>
-            <WeightsVisualizer
-              equipment={equipment}
-              weights={state}
-              weightKg={snapWeightKg(state, previewKg)}
-            />
-          </div>
-        )}
         {unitsSelector(state.units, (units) =>
           setState(initialWeights(equipment, { units })),
         )}
@@ -274,12 +248,24 @@ function platesWeights(
       })}
       {selector({
         label: "Доступные блины",
-        hint: "Укажите блины, которыми вы реально пользуетесь.",
+        hint: "Отметьте все блины, которые навешивают на этот тренажёр, — из них собирается вес подходов.",
         options: DEFAULT_PLATES[units],
         render: (value) => formatNumber(value),
         isSelected: (value) => steps.includes(value),
         toggle: (value) =>
           onChange({ ...weights, steps: toggleArray(steps, value) }),
+      })}
+      {selector({
+        label: "Вес тренажёра",
+        hint: "Обычно указан на раме. Если не знаете — оставьте пустым: вес рамы учитывается только в прогрессии.",
+        options: BARBELL_BASES[units],
+        render: (value) => formatNumber(value),
+        isSelected: (value) => value === weights.frame,
+        toggle: (value) =>
+          onChange({
+            ...weights,
+            frame: value !== weights.frame ? value : undefined,
+          }),
       })}
     </>
   );

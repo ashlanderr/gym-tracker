@@ -206,6 +206,73 @@ describe("placeholders", () => {
   });
 });
 
+describe("machine frame weight", () => {
+  const rack: PerformanceWeights = {
+    units: "kg",
+    steps: [1.25, 2.5, 5, 10, 20],
+    count: 2,
+  };
+  const framed: PerformanceWeights = { ...rack, frame: 20 };
+  const eight = { min: 8, max: 10 };
+
+  test("the frame keeps the plates step small enough for the range", () => {
+    expect(computeRepRange(30, eight, { performanceWeights: rack })).toEqual({
+      min: 8,
+      max: 12,
+    });
+    expect(computeRepRange(30, eight, { performanceWeights: framed })).toEqual(
+      eight,
+    );
+  });
+
+  test("a rollback reads its plates back off the frame", () => {
+    const ten = { min: 10, max: 12 };
+    expect(
+      computeWorkingWeight([working(30, 5)], ten, {
+        performanceWeights: rack,
+      }),
+    ).toBe(25);
+    expect(
+      computeWorkingWeight([working(30, 5)], ten, {
+        performanceWeights: framed,
+      }),
+    ).toBe(22.5);
+  });
+
+  test("assisting plates stay on their side of the body", () => {
+    const assisting = {
+      units: "kg",
+      steps: [2.5, 5, 10, 20],
+      count: 1,
+      frame: 20,
+    } as PerformanceWeights;
+    const context = {
+      exerciseWeights: { type: "negative", selfWeightPercent: 100 } as const,
+      selfWeight: 80,
+      performanceWeights: assisting,
+    };
+    expect(computeRepRange(25, range, context)).toEqual({ min: 6, max: 10 });
+    expect(computeRepRange(60, range, context)).toEqual(range);
+  });
+
+  test("a warm-up is planned in plates, not with the frame", () => {
+    const warmUp: DraftSetData = {
+      type: "warm-up",
+      weight: undefined,
+      reps: undefined,
+    };
+    const first = (weights: PerformanceWeights) =>
+      buildRecommendations({
+        currentSets: [warmUp, draft()],
+        previousSets: [working(30, 8)],
+        exerciseReps: range,
+        performanceWeights: weights,
+      })[0].weight;
+    expect(first(rack)).toBe(17.5);
+    expect(first(framed)).toBe(10);
+  });
+});
+
 describe("dumbbells", () => {
   const dumbbells: PerformanceWeights = {
     units: "kg",

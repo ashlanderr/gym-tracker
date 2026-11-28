@@ -13,7 +13,6 @@ export function WeightsSelectorModal({
       <WeightsSelector
         equipment={data.equipment}
         weights={data.weights}
-        previewKg={data.previewKg}
         onCancel={onCancel}
         onSubmit={onSubmit}
       />

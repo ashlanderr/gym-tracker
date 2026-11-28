@@ -44,6 +44,9 @@ export interface DumbbellRange {
 export interface StepWeights {
   units: WeightUnits;
   base?: number;
+  // The weight a plate-loaded machine adds to its plates without being
+  // recorded: invisible in the diary, part of the load in the rep math.
+  frame?: number;
   steps?: number | number[];
   additional?: number;
   count?: number;

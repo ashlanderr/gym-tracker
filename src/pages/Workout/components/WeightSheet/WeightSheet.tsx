@@ -80,7 +80,6 @@ export function WeightSheet({
     const result = await pushModal(WeightsSelectorModal, {
       equipment,
       weights,
-      previewKg: weightKg,
     });
     if (result) {
       updatePerformance(store, { ...performance, weights: result });

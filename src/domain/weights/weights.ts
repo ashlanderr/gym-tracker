@@ -57,6 +57,25 @@ export function subtractSelfWeight(
   }
 }
 
+// The frame of a plate-loaded machine moves together with the plates, so it
+// joins the performance weight before the body weight is mixed in. Recorded
+// and suggested weights never see it: only the rep math does.
+export function frameWeightKg(
+  weights: PerformanceWeights | undefined,
+): number {
+  return weights && !isDumbbellWeights(weights) && weights.frame
+    ? unitsToKg(weights.frame, weights.units)
+    : 0;
+}
+
+// The way back from a physical performance weight to the plates to record.
+export function removeFrame(
+  weights: PerformanceWeights | undefined,
+  physicalKg: number,
+): number {
+  return Math.max(0, physicalKg - frameWeightKg(weights));
+}
+
 // Epley for any number of reps: the app works with ranges of hypertrophy, not
 // with singles, where it overestimates.
 export function volumeToOneRepMax(weight: number, reps: number): number {
