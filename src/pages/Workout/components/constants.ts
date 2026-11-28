@@ -1,4 +1,8 @@
-import type { DumbbellWeights, WeightUnits } from "../../../db";
+import type {
+  DumbbellWeights,
+  StepWeights,
+  WeightUnits,
+} from "../../../db";
 
 export const DEFAULT_DUMBBELLS: Record<WeightUnits, DumbbellWeights> = {
   kg: {
@@ -16,7 +20,7 @@ export const DEFAULT_DUMBBELLS: Record<WeightUnits, DumbbellWeights> = {
 };
 
 export const DEFAULT_PLATES: Record<WeightUnits, number[]> = {
-  kg: [1.25, 2.5, 5, 10, 20, 25],
+  kg: [1.25, 2.5, 5, 10, 15, 20, 25],
   lbs: [2.5, 5, 10, 25, 35, 45],
 };
 
@@ -30,4 +34,21 @@ export const BARBELL_DEFAULT_BASE: Record<WeightUnits, number> = {
 export const BARBELL_BASES: Record<WeightUnits, number[]> = {
   kg: [7.5, 10, 15, BARBELL_DEFAULT_BASE.kg],
   lbs: [15, 25, 35, BARBELL_DEFAULT_BASE.lbs],
+};
+
+// A typical barbell station: an Olympic bar and the plates usually kept
+// with it, the 15 and 25 kg plates offered as options but not in the rack.
+export const DEFAULT_BARBELL: Record<WeightUnits, StepWeights> = {
+  kg: {
+    units: "kg",
+    base: BARBELL_DEFAULT_BASE.kg,
+    steps: [1.25, 2.5, 5, 10, 20],
+    count: 2,
+  },
+  lbs: {
+    units: "lbs",
+    base: BARBELL_DEFAULT_BASE.lbs,
+    steps: [2.5, 5, 10, 25, 35, 45],
+    count: 2,
+  },
 };

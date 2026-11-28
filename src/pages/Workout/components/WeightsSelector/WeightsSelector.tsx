@@ -8,11 +8,7 @@ import {
 } from "../../../../components";
 import { WhySheet } from "../WhySheet";
 import { INVENTORY_NOTE, INVENTORY_WHY } from "./constants.ts";
-import {
-  availableDumbbells,
-  formatWeightUnits,
-  snapWeightKg,
-} from "../../../../domain";
+import { formatWeightUnits, snapWeightKg } from "../../../../domain";
 import { WeightsVisualizer } from "../WeightsVisualizer";
 import { InventorySection } from "../InventorySection";
 import { DumbbellRanges } from "../DumbbellRanges";
@@ -30,10 +26,10 @@ import { clsx } from "clsx";
 import {
   BARBELL_BASES,
   BARBELL_DEFAULT_BASE,
-  DEFAULT_DUMBBELLS,
   DEFAULT_PLATES,
 } from "../constants.ts";
 import { assertNever, formatNumber } from "../../../../utils";
+import { initialWeights, validateWeights } from "./utils.ts";
 
 export function WeightsSelector({
   equipment,
@@ -54,8 +50,13 @@ export function WeightsSelector({
   };
 
   const isValid = validateWeights(equipment, state);
+  // Barbells assemble from one fixed rack, so the preview only shows where
+  // the person picks the parts themselves: machines and plate stations.
   const hasPreview =
-    previewKg !== undefined && isValid && equipment !== "dumbbell";
+    previewKg !== undefined &&
+    isValid &&
+    equipment !== "dumbbell" &&
+    equipment !== "barbell";
 
   return (
     <div className={s.root}>
@@ -107,19 +108,6 @@ export function WeightsSelector({
   );
 }
 
-// A dumbbell inventory starts from the defaults, the others from the units
-// alone, with every field to pick.
-function initialWeights(
-  equipment: EquipmentType,
-  weights: PerformanceWeights | undefined,
-): PerformanceWeights {
-  const units = weights?.units ?? "kg";
-  if (equipment === "dumbbell") {
-    return isDumbbellWeights(weights) ? weights : DEFAULT_DUMBBELLS[units];
-  }
-  return weights && !isDumbbellWeights(weights) ? weights : { units };
-}
-
 function buildBody(
   equipment: EquipmentType,
   weights: PerformanceWeights,
@@ -167,7 +155,7 @@ function barbellWeights(
     <>
       {selector({
         label: "Вес пустого грифа",
-        hint: `Сколько весит гриф без блинов (стандартный ${formatNumber(defaultBase)} ${UNITS_SHORT[units]}).`,
+        hint: `Обычно вес указан на самом грифе, стандартный олимпийский — ${formatNumber(defaultBase)} ${UNITS_SHORT[units]}.`,
         options: BARBELL_BASES[units],
         render: (value) => formatNumber(value),
         isSelected: (value) => value === base,
@@ -175,7 +163,7 @@ function barbellWeights(
       })}
       {selector({
         label: "Доступные блины",
-        hint: "Укажите блины, которыми вы реально пользуетесь.",
+        hint: "Отметьте все блины на стойке — из них собирается вес подходов.",
         options: DEFAULT_PLATES[units],
         render: (value) => formatNumber(value),
         isSelected: (value) => steps.includes(value),
@@ -334,49 +322,4 @@ function selector<T extends string | number>(props: Selector<T>) {
       </div>
     </InventorySection>
   );
-}
-
-function validateWeights(
-  equipment: EquipmentType,
-  weights: PerformanceWeights,
-): boolean {
-  if (isDumbbellWeights(weights)) {
-    return equipment === "dumbbell" && availableDumbbells(weights).length !== 0;
-  }
-
-  switch (equipment) {
-    case "none":
-      return true;
-
-    case "dumbbell":
-      return false;
-
-    case "barbell":
-      return (
-        weights.base !== undefined &&
-        Array.isArray(weights.steps) &&
-        weights.steps.length !== 0 &&
-        weights.additional === undefined &&
-        weights.count === 2
-      );
-
-    case "machine":
-      return (
-        weights.base !== undefined &&
-        typeof weights.steps === "number" &&
-        weights.count !== undefined
-      );
-
-    case "plates":
-      return (
-        weights.base === undefined &&
-        Array.isArray(weights.steps) &&
-        weights.steps.length !== 0 &&
-        weights.additional === undefined &&
-        weights.count !== undefined
-      );
-
-    default:
-      assertNever(equipment);
-  }
 }

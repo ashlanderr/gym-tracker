@@ -52,13 +52,16 @@
 }
 
 .chip {
-  min-width: 40px;
-  padding: 9px;
+  min-width: 52px;
+  height: 40px;
+  padding: 0;
   border: 1px solid #2e2e2e;
   border-radius: 10px;
   background: transparent;
+  font: inherit;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
   text-align: center;
-  font-size: 13px;
   color: #bdbdbd;
 }
 
