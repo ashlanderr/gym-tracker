@@ -165,22 +165,33 @@ export function useQueryPerformancesByExercise(
   });
 }
 
-// Live performances of the same exercise started no later than the given one:
-// where an inventory was set up before, the copy option looks here.
-export function useQueryExerciseHistory(
+// Live performances started no later than the moment. Performances of one
+// workout share its start, so the moment is the workout's, not one row's.
+export function queryPreviousPerformances(
   store: Store,
-  performance: Performance,
+  startedAt: number,
 ): Performance[] {
-  const performances = useQueryCollection<Performance>({
-    collection: collection(store.personal, "performances"),
-    filter: {
-      exercise: { eq: performance.exercise },
-      startedAt: { le: performance.startedAt },
+  return queryCollection<Performance>(
+    collection(store.personal, "performances"),
+    {
+      startedAt: { le: startedAt },
       ...liveOnly,
     },
-    deps: [performance.exercise, performance.startedAt],
+  );
+}
+
+export function useQueryPreviousPerformances(
+  store: Store,
+  startedAt: number,
+): Performance[] {
+  return useQueryCollection<Performance>({
+    collection: collection(store.personal, "performances"),
+    filter: {
+      startedAt: { le: startedAt },
+      ...liveOnly,
+    },
+    deps: [startedAt],
   });
-  return performances.filter((p) => p.id !== performance.id);
 }
 
 export function addPerformance(store: Store, entity: Performance): Performance {
