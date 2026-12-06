@@ -1,1 +1,20 @@
+# text=auto normalizes line endings on checkout; eol=lf keeps the repo LF,
+# like the main branch does.
 * text=auto eol=lf
+
+# Binary art and sound belong in Git LFS, like media/ does on main. The
+# exercise frames are several MB and get re-baked whole, so their diffs are
+# worth nothing anyway.
+*.webp filter=lfs diff=lfs merge=lfs -text
+*.png filter=lfs diff=lfs merge=lfs -text
+*.jpg filter=lfs diff=lfs merge=lfs -text
+*.jpeg filter=lfs diff=lfs merge=lfs -text
+*.mp3 filter=lfs diff=lfs merge=lfs -text
+*.mp4 filter=lfs diff=lfs merge=lfs -text
+
+# SVG is text: LFS would cost bandwidth and hide every diff, while git
+# stores and packs it perfectly well on its own.
+*.svg -filter -diff -merge text eol=lf
+
+*.sh text eol=lf
+*.yml text eol=lf

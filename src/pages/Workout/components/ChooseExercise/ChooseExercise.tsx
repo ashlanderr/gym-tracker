@@ -1,6 +1,7 @@
 import type { ChooseExerciseProps } from "./types.ts";
 import {
   deleteExercise,
+  exerciseImage,
   type Exercise,
   useQueryAllExercises,
 } from "../../../../db";
@@ -15,6 +16,7 @@ import {
   useStore,
   useModalStack,
 } from "../../../../components";
+import { clsx } from "clsx";
 import { AddExercise } from "../AddExercise";
 import { DeleteExerciseModal } from "../DeleteExerciseModal";
 import { ExerciseActionsSheet } from "../ExerciseActionsSheet";
@@ -75,28 +77,40 @@ export function ChooseExercise({ onCancel, onSubmit }: ChooseExerciseProps) {
         />
       </PageHeader>
       <div className={s.exercises}>
-        {filteredExercises.map((exercise) => (
-          <div
-            key={exercise.id}
-            className={s.exercise}
-            onClick={() => onSubmit(exercise)}
-            onContextMenu={(event) => exerciseActionsHandler(event, exercise)}
-          >
-            <div className={s.picture}>
-              <MuscleFigure muscles={exercise.muscles} />
-            </div>
-            <div className={s.info}>
-              <div className={s.exerciseName}>{exercise.name}</div>
-              <div className={s.muscles}>
-                {exercise.muscles.map((m) => (
-                  <div key={m} className={s.muscle}>
-                    {MUSCLES_TRANSLATION[m] ?? m}
+        {filteredExercises.map((exercise) => {
+          const image = exerciseImage(exercise);
+          return (
+            <div
+              key={exercise.id}
+              className={s.row}
+              onClick={() => onSubmit(exercise)}
+              onContextMenu={(event) => exerciseActionsHandler(event, exercise)}
+            >
+              <div className={clsx(s.cell, !image && s.placeholder)}>
+                {image ? (
+                  <img className={s.image} src={image} alt="" loading="lazy" />
+                ) : (
+                  <div className={s.figure}>
+                    <MuscleFigure muscles={exercise.muscles} />
                   </div>
-                ))}
+                )}
+              </div>
+              <div className={s.info}>
+                <div className={s.name}>{exercise.name}</div>
+                <div className={s.muscles}>
+                  {exercise.muscles.map((muscle, index) => (
+                    <span key={muscle}>
+                      {index > 0 && ", "}
+                      <span className={index === 0 ? s.muscleMain : undefined}>
+                        {MUSCLES_TRANSLATION[muscle] ?? muscle}
+                      </span>
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

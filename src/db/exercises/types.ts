@@ -33,6 +33,12 @@ export interface Exercise {
   equipment?: EquipmentType;
   weight?: ExerciseWeight;
   reps?: ExerciseRepRange;
+  /**
+   * File name without extension of the frame in assets/ and assets/balanced/,
+   * by the key of which the pictures are looked up. Only the built-in catalog
+   * sets it; custom and imageless exercises show the body map instead.
+   */
+  image?: string;
 }
 
 export type ExerciseWeight =
