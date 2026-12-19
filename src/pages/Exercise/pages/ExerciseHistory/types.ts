@@ -8,16 +8,13 @@ export interface HistoryPoint {
   oneRepMax: number;
   bestSetVolume: number;
   workoutVolume: number;
-  averageRepMax: number;
-  sets: number;
 }
 
 export type ChartParameterType =
   | "maxWeight"
   | "oneRepMax"
   | "bestSetVolume"
-  | "workoutVolume"
-  | "averageRepMax";
+  | "workoutVolume";
 
 export interface ChartParameter {
   key: ChartParameterType;

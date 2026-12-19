@@ -3,7 +3,7 @@
   height: 100%;
   display: flex;
   flex-direction: column;
-  overflow: auto;
+  overflow: hidden auto;
 }
 
 .name {
@@ -72,10 +72,14 @@
   color: #000;
 }
 
+.chart {
+  position: relative;
+}
+
 .records {
   display: flex;
   flex-direction: column;
-  margin: 32px 16px 0;
+  margin: 32px 16px 48px;
 }
 
 .recordTitle {
