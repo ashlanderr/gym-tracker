@@ -1,8 +1,7 @@
 import s from "./styles.module.scss";
 import { clsx } from "clsx";
 import { PiMedalFill } from "react-icons/pi";
-import { UNITS_SHORT } from "../../../constants.ts";
-import { kgToUnits } from "../../../../domain";
+import { kgToUnits, UNITS_SHORT } from "../../../../domain";
 import { formatNumber } from "../../../../utils";
 import type { RecordNoticeProps } from "./types.ts";
 import type { WeightUnits } from "../../../../db";

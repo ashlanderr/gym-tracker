@@ -13,12 +13,12 @@ import {
   minimumWeightKg,
   snapWeightKg,
   stepWeightKg,
+  UNITS_SHORT,
   unitsToKg,
 } from "../../../../domain";
 import { WeightsSelectorModal } from "../WeightsSelectorModal";
 import { WeightsVisualizer } from "../WeightsVisualizer";
 import { SheetAction, StepSheet } from "../StepSheet";
-import { UNITS_SHORT } from "../../../constants.ts";
 import { useLivePerformance, usePerformanceSets } from "../../hooks.ts";
 import type { SetSheetData } from "../SetRow/types.ts";
 

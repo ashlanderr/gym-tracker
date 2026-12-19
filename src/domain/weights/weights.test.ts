@@ -1,5 +1,6 @@
 import {
   computeWeights,
+  formatRecordValue,
   formatWeightUnits,
   minimumWeightKg,
   oneRepMaxToReps,
@@ -214,6 +215,13 @@ test("one rep max equivalents", () => {
 test("weight in pounds is shown as it was picked, not as stored kilograms", () => {
   expect(formatWeightUnits(unitsToKg(45, "lbs"), "lbs")).toBe("45");
   expect(formatWeightUnits(unitsToKg(2.5, "lbs"), "lbs")).toBe("2.5");
+});
+
+test("record values are shown in the units of the inventory", () => {
+  expect(formatRecordValue(60)).toBe("60 кг");
+  expect(formatRecordValue(62.5, "kg")).toBe("62.5 кг");
+  expect(formatRecordValue(unitsToKg(135, "lbs"), "lbs")).toBe("135 lb");
+  expect(formatRecordValue(unitsToKg(2.5, "lbs"), "lbs")).toBe("2.5 lb");
 });
 
 const dumbbells: PerformanceWeights = {

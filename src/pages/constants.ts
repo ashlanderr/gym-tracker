@@ -2,7 +2,6 @@ import type {
   EquipmentType,
   ExerciseWeight,
   MuscleType,
-  WeightUnits,
   RecordType,
 } from "../db";
 
@@ -43,10 +42,7 @@ export const EXERCISE_WEIGHT_TRANSLATION: Record<
   positive: "Утяжеление",
 };
 
-export const UNITS_SHORT: Record<WeightUnits, string> = {
-  kg: "кг",
-  lbs: "lb",
-};
+
 
 // How a record is named in the notice when a set beats it. As in the
 // prototype, only strength and volume: a heavier weight shows in 1RM anyway.

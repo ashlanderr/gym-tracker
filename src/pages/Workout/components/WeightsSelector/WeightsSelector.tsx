@@ -12,7 +12,8 @@ import {
   type PlatesWeights,
   type WeightUnits,
 } from "../../../../db";
-import { EQUIPMENT_TRANSLATION, UNITS_SHORT } from "../../../constants.ts";
+import { EQUIPMENT_TRANSLATION } from "../../../constants.ts";
+import { UNITS_SHORT } from "../../../../domain";
 import { useEffect, useState } from "react";
 import { clsx } from "clsx";
 import {

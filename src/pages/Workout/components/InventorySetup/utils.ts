@@ -3,7 +3,7 @@ import {
   type Performance,
   type PerformanceWeights,
 } from "../../../../db";
-import { UNITS_SHORT } from "../../../constants.ts";
+import { UNITS_SHORT } from "../../../../domain";
 import { formatNumber, pluralize } from "../../../../utils";
 
 const number = (value: number) =>

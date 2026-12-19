@@ -17,8 +17,7 @@ import { EXERCISES_SHOWN } from "./constants.ts";
 import { formatDuration, summarizeExercises } from "./utils.ts";
 import { formatRepeat } from "../../schedule.ts";
 import { formatNumber } from "../../../../utils";
-import { formatWeightUnits } from "../../../../domain";
-import { UNITS_SHORT } from "../../../constants.ts";
+import { formatWeightUnits, UNITS_SHORT } from "../../../../domain";
 import type {
   ActiveWorkoutCardProps,
   ExerciseSummary,

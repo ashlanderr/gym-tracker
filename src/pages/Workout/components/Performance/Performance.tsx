@@ -6,8 +6,7 @@ import { exerciseImage } from "../../../../db";
 import { SetRow } from "../SetRow";
 import { PerformanceActions } from "../PerformanceActions";
 import { PerformanceTimer } from "../PerformanceTimer";
-import { UNITS_SHORT } from "../../../constants.ts";
-import { addNextSet } from "../../../../domain";
+import { addNextSet, UNITS_SHORT } from "../../../../domain";
 import { usePerformanceSets } from "../../hooks.ts";
 
 export function Performance({ performance, nextSetId }: PerformanceProps) {

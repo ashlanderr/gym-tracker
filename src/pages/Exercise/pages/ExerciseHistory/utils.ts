@@ -1,12 +1,26 @@
-import { type Performance, type Set } from "../../../../db";
+import {
+  DEFAULT_WEIGHT_UNITS,
+  maxBy,
+  type Performance,
+  type Set,
+  type WeightUnits,
+} from "../../../../db";
 import type { ChartPeriodType, HistoryPoint } from "./types.ts";
-import { volumeToOneRepMax } from "../../../../domain";
+import { kgToUnits, volumeToOneRepMax } from "../../../../domain";
 import { assertNever } from "../../../../utils";
+
+// The history is read in the units of the latest performance: what the
+// person lifts now is what they compare the past against.
+export function historyUnits(performances: Performance[]): WeightUnits {
+  const latest = maxBy(performances, (a, b) => a.startedAt - b.startedAt);
+  return latest?.weights?.units ?? DEFAULT_WEIGHT_UNITS;
+}
 
 export function buildHistory(
   performances: Performance[],
   sets: Set[],
   period: ChartPeriodType,
+  units: WeightUnits = DEFAULT_WEIGHT_UNITS,
 ): HistoryPoint[] {
   const points = new Map<string, HistoryPoint>();
 
@@ -55,7 +69,7 @@ export function buildHistory(
       points.set(performance.workout, point);
     }
 
-    const weight = set.weight;
+    const weight = kgToUnits(set.weight, units);
     const oneRepMax = volumeToOneRepMax(weight, set.reps);
     const setVolume = weight * set.reps;
 

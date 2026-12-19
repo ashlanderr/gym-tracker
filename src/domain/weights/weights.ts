@@ -8,6 +8,7 @@ import {
   type DumbbellWeights,
 } from "../../db";
 import { formatNumber } from "../../utils";
+import { UNITS_SHORT } from "./constants.ts";
 import type { RoundingMode, WeightsConstructor } from "./types.ts";
 
 export function addSelfWeight(
@@ -97,8 +98,15 @@ export function formatWeightUnits(
   return formatNumber(kgToUnits(weightKg, units), { maximumFractionDigits: 2 });
 }
 
-export function formatRecordValue(value: number) {
-  return formatNumber(value, { maximumFractionDigits: 2 }) + " кг";
+export function formatRecordValue(
+  value: number,
+  units: WeightUnits = DEFAULT_WEIGHT_UNITS,
+) {
+  return (
+    formatNumber(kgToUnits(value, units), { maximumFractionDigits: 2 }) +
+    " " +
+    UNITS_SHORT[units]
+  );
 }
 
 export function snapWeightKg(

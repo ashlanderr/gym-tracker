@@ -147,7 +147,7 @@ export function SetRow({
         recSet,
       });
     } else if (records.length !== 0) {
-      await pushModal(RecordsBottomSheet, records);
+      await pushModal(RecordsBottomSheet, { records, units });
     }
   };
 

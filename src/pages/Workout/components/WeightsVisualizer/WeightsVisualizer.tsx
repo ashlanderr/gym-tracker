@@ -6,8 +6,11 @@ import {
 } from "../../../../db";
 import s from "./styles.module.scss";
 import { clsx } from "clsx";
-import { computeWeights, type WeightsConstructor } from "../../../../domain";
-import { UNITS_SHORT } from "../../../constants.ts";
+import {
+  computeWeights,
+  UNITS_SHORT,
+  type WeightsConstructor,
+} from "../../../../domain";
 import { formatNumber } from "../../../../utils";
 
 export interface WeightsVisualizerProps {

@@ -15,7 +15,7 @@ import {
 } from "../../../../db";
 import { PageHeader, useStore } from "../../../../components";
 import { useMemo, useState } from "react";
-import { buildHistory } from "./utils.ts";
+import { buildHistory, historyUnits } from "./utils.ts";
 import {
   CHART_PARAMETERS,
   CHART_PERIODS,
@@ -31,7 +31,7 @@ import {
   YAxis,
 } from "recharts";
 import { RECORDS_TRANSLATION } from "../../../constants.ts";
-import { formatRecordValue } from "../../../../domain";
+import { formatRecordValue, UNITS_SHORT } from "../../../../domain";
 import { PiMedalFill } from "react-icons/pi";
 import { usePageParams } from "../../../hooks.ts";
 import { useNavigate } from "react-router";
@@ -57,9 +57,10 @@ export function ExerciseHistory() {
   }, [records]);
   const [parameter, setParameter] = useState<ChartParameterType>("oneRepMax");
   const [period, setPeriod] = useState<ChartPeriodType>("three_months");
+  const units = historyUnits(performances);
   const history = useMemo(
-    () => buildHistory(performances, sets, period),
-    [performances, sets, period],
+    () => buildHistory(performances, sets, period, units),
+    [performances, sets, period, units],
   );
 
   if (!exercise) return null;
@@ -102,7 +103,7 @@ export function ExerciseHistory() {
           <ResponsiveContainer width="100%" height={300}>
             <LineChart
               data={history}
-              margin={{ left: 0, top: 32, right: 32, bottom: 0 }}
+              margin={{ left: 8, top: 32, right: 32, bottom: 0 }}
             >
               <XAxis
                 type="number"
@@ -118,6 +119,8 @@ export function ExerciseHistory() {
                   (v) => Math.round(v * 1.1),
                 ]}
                 tickCount={6}
+                width="auto"
+                tickFormatter={(value) => `${value} ${UNITS_SHORT[units]}`}
               />
               <CartesianGrid stroke="#222" />
               <Line
@@ -140,7 +143,9 @@ export function ExerciseHistory() {
           {latestRecords.map((r) => (
             <div className={s.record} key={r.name}>
               <div className={s.recordName}>{r.name}</div>
-              <div className={s.recordValue}>{formatRecordValue(r.value)}</div>
+              <div className={s.recordValue}>
+                {formatRecordValue(r.value, units)}
+              </div>
             </div>
           ))}
         </div>
