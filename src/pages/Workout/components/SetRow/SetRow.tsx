@@ -17,6 +17,7 @@ import { useState } from "react";
 import { PiArrowDownBold, PiArrowUpBold, PiMedalFill } from "react-icons/pi";
 import {
   addSelfWeight,
+  defaultReps,
   formatWeightUnits,
   MEDAL_RECORDS,
   type RecSetData,
@@ -113,7 +114,7 @@ export function SetRow({
     }
 
     const weight = set.weight ?? recSet?.weight;
-    const reps = set.reps ?? recSet?.reps?.max;
+    const reps = set.reps ?? defaultReps(weight, prevSet, recSet?.reps);
 
     // Nothing to fill the set with: ask for the missing number first.
     if (weight === undefined) return openWeight();

@@ -111,6 +111,19 @@ export function computeRepRange(
   return { min: reps.min, max: Math.max(reps.max, niceTop) };
 }
 
+// The reps an empty set is completed with: the same weight as the previous
+// time repeats its reps, a different weight starts at the bottom of the range.
+export function defaultReps(
+  weight: number | undefined,
+  previous: CompletedSetData | undefined,
+  range: RepRange | undefined,
+): number | undefined {
+  if (weight !== undefined && previous && isSame(weight, previous.weight)) {
+    return previous.reps;
+  }
+  return range?.min;
+}
+
 function isSame(a: number, b: number): boolean {
   return Math.abs(a - b) < EPSILON;
 }

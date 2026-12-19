@@ -9,7 +9,7 @@ import {
   updateExercise,
   updateSet,
 } from "../../../../db";
-import { type RepRange } from "../../../../domain";
+import { defaultReps, type RepRange } from "../../../../domain";
 import { SheetAction, StepSheet } from "../StepSheet";
 import { CustomRepsModal } from "../CustomRepsModal";
 import { formatRepRange } from "../SetRow/utils.ts";
@@ -29,11 +29,12 @@ export function RepsSheet({ data, onCancel }: ModalProps<SetSheetData, null>) {
 
   if (!row) return null;
 
-  const { set, recSet, number } = row;
+  const { set, recSet, number, prevSet } = row;
   const exerciseReps = exercise?.reps ?? DEFAULT_EXERCISE_REPS;
   const range: RepRange = recSet?.reps ?? exerciseReps;
   const target = set.type !== "warm-up" ? range : undefined;
-  const reps = set.reps ?? recSet?.reps?.max;
+  const reps =
+    set.reps ?? defaultReps(set.weight ?? recSet?.weight, prevSet, recSet?.reps);
   const base = reps ?? target?.min ?? FALLBACK_REPS;
 
   const saveReps = (newReps: number | undefined) => {

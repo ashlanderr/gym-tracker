@@ -1,6 +1,10 @@
 import type { PerformanceWeights, PlatesWeights } from "../../db";
 import { buildRecommendations } from "./recommendations.ts";
-import { computeRepRange, computeWorkingWeight } from "./working.ts";
+import {
+  computeRepRange,
+  computeWorkingWeight,
+  defaultReps,
+} from "./working.ts";
 import type { CompletedSetData, DraftSetData } from "./types.ts";
 
 const range = { min: 6, max: 8 };
@@ -172,6 +176,34 @@ describe("rep range", () => {
     expect(computeRepRange(25, range, { exerciseWeights: assisting })).toEqual(
       range,
     );
+  });
+});
+
+describe("default reps", () => {
+  const ten = { min: 10, max: 12 };
+
+  test("repeats the reps of the previous set at the same weight", () => {
+    expect(defaultReps(40, working(40, 11), ten)).toBe(11);
+  });
+
+  test("starts at the bottom of the range at a different weight", () => {
+    expect(defaultReps(42.5, working(40, 11), ten)).toBe(10);
+  });
+
+  test("starts at the bottom of the range without a previous set", () => {
+    expect(defaultReps(40, undefined, ten)).toBe(10);
+  });
+
+  test("does not repeat the reps at an unknown weight", () => {
+    expect(defaultReps(undefined, working(40, 11), ten)).toBe(10);
+  });
+
+  test("repeats the reps without a range when the weight matches", () => {
+    expect(defaultReps(20, working(20, 5), undefined)).toBe(5);
+  });
+
+  test("is unknown without a weight match and a range", () => {
+    expect(defaultReps(22.5, working(20, 5), undefined)).toBeUndefined();
   });
 });
 
