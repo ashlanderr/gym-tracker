@@ -3,6 +3,7 @@
 Current state: the `legacy` branch is the app in real use. It gets ideas from
 the rewrite in `main` and from prototypes, so they can be tried on real
 workouts. `main` is the Android rewrite and is not merged here.
+The MVP plan and the list of half-baked features to cut live in [ROADMAP.md](ROADMAP.md).
 
 ## Dev Server
 
