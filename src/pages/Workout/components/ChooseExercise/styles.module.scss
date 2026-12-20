@@ -31,6 +31,21 @@
   margin: 0 0 64px;
 }
 
+.section {
+  display: flex;
+  flex-direction: column;
+}
+
+// The section title of the profile: a quiet uppercase label, so the groups
+// read as parts of one list rather than separate screens.
+.sectionTitle {
+  padding: 14px 0 4px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #5f6a72;
+}
+
 .row {
   position: relative;
   display: grid;

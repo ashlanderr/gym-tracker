@@ -19,7 +19,12 @@ import {
   useModalStack,
 } from "../../../../components";
 import { clsx } from "clsx";
-import { rankExercises, type ExerciseUsage } from "../../../../domain";
+import {
+  exerciseGroup,
+  rankExercises,
+  type ExerciseGroup,
+  type ExerciseUsage,
+} from "../../../../domain";
 import { AddExercise } from "../AddExercise";
 import { DeleteExerciseModal } from "../DeleteExerciseModal";
 import { ExerciseActionsSheet } from "../ExerciseActionsSheet";
@@ -49,7 +54,7 @@ export function ChooseExercise({
     return usage;
   }, [performances]);
 
-  const visibleExercises = useMemo(() => {
+  const visibleSections = useMemo(() => {
     const filtered = exercises.filter(
       (e) =>
         e.name.toLowerCase().includes(searchLower) ||
@@ -57,7 +62,27 @@ export function ChooseExercise({
           MUSCLES_TRANSLATION[m]?.toLowerCase()?.includes(searchLower),
         ),
     );
-    return rankExercises(filtered, usage, target);
+    const ranked = rankExercises(filtered, usage, target);
+    if (!target) return [{ label: null, exercises: ranked }];
+
+    // The ranked order keeps a group contiguous, so a new group here
+    // always starts a new section.
+    const titles: Record<ExerciseGroup, string> = {
+      alternative: "Альтернативы",
+      similar: "Похожие",
+      other: "Остальное",
+    };
+    const sections: { label: string | null; exercises: Exercise[] }[] = [];
+    for (const exercise of ranked) {
+      const label = titles[exerciseGroup(target, exercise)];
+      const last = sections.at(-1);
+      if (!last || last.label !== label) {
+        sections.push({ label, exercises: [exercise] });
+      } else {
+        last.exercises.push(exercise);
+      }
+    }
+    return sections;
   }, [exercises, usage, target, searchLower]);
 
   const addHandler = async () => {
@@ -83,6 +108,41 @@ export function ChooseExercise({
     }
   };
 
+  const renderExercise = (exercise: Exercise) => {
+    const image = exerciseImage(exercise);
+    return (
+      <div
+        key={exercise.id}
+        className={s.row}
+        onClick={() => onSubmit(exercise)}
+        onContextMenu={(event) => exerciseActionsHandler(event, exercise)}
+      >
+        <div className={clsx(s.cell, !image && s.placeholder)}>
+          {image ? (
+            <img className={s.image} src={image} alt="" loading="lazy" />
+          ) : (
+            <div className={s.figure}>
+              <MuscleFigure muscles={exercise.muscles} />
+            </div>
+          )}
+        </div>
+        <div className={s.info}>
+          <div className={s.name}>{exercise.name}</div>
+          <div className={s.muscles}>
+            {exercise.muscles.map((muscle, index) => (
+              <span key={muscle}>
+                {index > 0 && ", "}
+                <span className={index === 0 ? s.muscleMain : undefined}>
+                  {MUSCLES_TRANSLATION[muscle] ?? muscle}
+                </span>
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className={s.root}>
       <PageHeader
@@ -102,40 +162,14 @@ export function ChooseExercise({
         />
       </PageHeader>
       <div className={s.exercises}>
-        {visibleExercises.map((exercise) => {
-          const image = exerciseImage(exercise);
-          return (
-            <div
-              key={exercise.id}
-              className={s.row}
-              onClick={() => onSubmit(exercise)}
-              onContextMenu={(event) => exerciseActionsHandler(event, exercise)}
-            >
-              <div className={clsx(s.cell, !image && s.placeholder)}>
-                {image ? (
-                  <img className={s.image} src={image} alt="" loading="lazy" />
-                ) : (
-                  <div className={s.figure}>
-                    <MuscleFigure muscles={exercise.muscles} />
-                  </div>
-                )}
-              </div>
-              <div className={s.info}>
-                <div className={s.name}>{exercise.name}</div>
-                <div className={s.muscles}>
-                  {exercise.muscles.map((muscle, index) => (
-                    <span key={muscle}>
-                      {index > 0 && ", "}
-                      <span className={index === 0 ? s.muscleMain : undefined}>
-                        {MUSCLES_TRANSLATION[muscle] ?? muscle}
-                      </span>
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          );
-        })}
+        {visibleSections.map((section) => (
+          <div key={section.label ?? "rest"} className={s.section}>
+            {section.label && (
+              <div className={s.sectionTitle}>{section.label}</div>
+            )}
+            {section.exercises.map(renderExercise)}
+          </div>
+        ))}
       </div>
     </div>
   );
