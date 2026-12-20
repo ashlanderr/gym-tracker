@@ -4,11 +4,13 @@ import {
   exerciseImage,
   type Exercise,
   useQueryAllExercises,
+  useQueryExerciseById,
+  useQueryLivePerformances,
 } from "../../../../db";
 import s from "./styles.module.scss";
 import { MdAdd } from "react-icons/md";
 import { MUSCLES_TRANSLATION } from "../../../constants.ts";
-import { type MouseEvent, useState } from "react";
+import { type MouseEvent, useMemo, useState } from "react";
 import {
   HeaderButton,
   MuscleFigure,
@@ -17,23 +19,46 @@ import {
   useModalStack,
 } from "../../../../components";
 import { clsx } from "clsx";
+import { rankExercises, type ExerciseUsage } from "../../../../domain";
 import { AddExercise } from "../AddExercise";
 import { DeleteExerciseModal } from "../DeleteExerciseModal";
 import { ExerciseActionsSheet } from "../ExerciseActionsSheet";
 
-export function ChooseExercise({ onCancel, onSubmit }: ChooseExerciseProps) {
+export function ChooseExercise({
+  exerciseId,
+  onCancel,
+  onSubmit,
+}: ChooseExerciseProps) {
   const store = useStore();
   const { pushModal } = useModalStack();
   const exercises = useQueryAllExercises(store);
+  const performances = useQueryLivePerformances(store);
+  const target = useQueryExerciseById(store, exerciseId ?? "");
   const [search, setSearch] = useState("");
   const searchLower = search.toLowerCase();
-  const filteredExercises = exercises.filter(
-    (e) =>
-      e.name.toLowerCase().includes(searchLower) ||
-      e.muscles.some((m) =>
-        MUSCLES_TRANSLATION[m]?.toLowerCase()?.includes(searchLower),
-      ),
-  );
+
+  const usage = useMemo(() => {
+    const usage = new Map<string, ExerciseUsage>();
+    for (const performance of performances) {
+      const previous = usage.get(performance.exercise);
+      usage.set(performance.exercise, {
+        lastAt: Math.max(previous?.lastAt ?? 0, performance.startedAt),
+        count: (previous?.count ?? 0) + 1,
+      });
+    }
+    return usage;
+  }, [performances]);
+
+  const visibleExercises = useMemo(() => {
+    const filtered = exercises.filter(
+      (e) =>
+        e.name.toLowerCase().includes(searchLower) ||
+        e.muscles.some((m) =>
+          MUSCLES_TRANSLATION[m]?.toLowerCase()?.includes(searchLower),
+        ),
+    );
+    return rankExercises(filtered, usage, target);
+  }, [exercises, usage, target, searchLower]);
 
   const addHandler = async () => {
     const newExercise = await pushModal(AddExercise, null);
@@ -77,7 +102,7 @@ export function ChooseExercise({ onCancel, onSubmit }: ChooseExerciseProps) {
         />
       </PageHeader>
       <div className={s.exercises}>
-        {filteredExercises.map((exercise) => {
+        {visibleExercises.map((exercise) => {
           const image = exerciseImage(exercise);
           return (
             <div

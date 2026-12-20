@@ -49,7 +49,10 @@ export function PerformanceActions({
 
   const replaceHandler = async () => {
     await onCancel();
-    const newExercise = await pushModal(ChooseExerciseModal, null);
+    const newExercise = await pushModal(
+      ChooseExerciseModal,
+      performance.exercise,
+    );
     if (newExercise) replacePerformance(store, performance, newExercise.id);
   };
 

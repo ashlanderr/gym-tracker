@@ -165,6 +165,14 @@ export function useQueryPerformancesByExercise(
   });
 }
 
+export function useQueryLivePerformances(store: Store): Performance[] {
+  return useQueryCollection<Performance>({
+    collection: collection(store.personal, "performances"),
+    filter: liveOnly,
+    deps: [],
+  });
+}
+
 // Live performances started no later than the moment. Performances of one
 // workout share its start, so the moment is the workout's, not one row's.
 export function queryPreviousPerformances(
