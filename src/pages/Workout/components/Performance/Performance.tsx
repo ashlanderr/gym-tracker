@@ -2,6 +2,7 @@ import type { PerformanceProps } from "./types.ts";
 import s from "./styles.module.scss";
 import { MdAdd, MdCheck } from "react-icons/md";
 import { MuscleFigure, useModalStack, useStore } from "../../../../components";
+import { exerciseImage } from "../../../../db";
 import { SetRow } from "../SetRow";
 import { PerformanceActions } from "../PerformanceActions";
 import { PerformanceTimer } from "../PerformanceTimer";
@@ -22,11 +23,19 @@ export function Performance({ performance, nextSetId }: PerformanceProps) {
     await pushModal(PerformanceActions, { performance, exercise });
   };
 
+  const image = exercise ? exerciseImage(exercise) : undefined;
+
   return (
     <div className={s.exercise}>
       <button className={s.header} onClick={menuHandler}>
         <div className={s.picture}>
-          <MuscleFigure muscles={exercise?.muscles ?? []} />
+          {image ? (
+            <img className={s.img} src={image} alt="" />
+          ) : (
+            <div className={s.figure}>
+              <MuscleFigure muscles={exercise?.muscles ?? []} />
+            </div>
+          )}
         </div>
         <span className={s.name}>{exercise?.name ?? "–"}</span>
       </button>

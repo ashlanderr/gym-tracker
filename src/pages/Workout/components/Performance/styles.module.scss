@@ -1,5 +1,10 @@
-$picture-size: 48px;
+// Must match $picture-size: the set number column aligns under the tile.
+$picture-size: 64px;
+$picture-radius: 16px;
 
+// The same picture scale as the exercise chooser: a 64px tile with the
+// balanced frame contained and zoomed 1.75, so the figure keeps one visual
+// mass across the app.
 .exercise {
   display: flex;
   flex-direction: column;
@@ -9,7 +14,7 @@ $picture-size: 48px;
 .header {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   padding: 0;
   border: none;
   background: transparent;
@@ -18,13 +23,13 @@ $picture-size: 48px;
 
 .picture {
   flex: 0 0 auto;
+  display: flex;
   width: $picture-size;
   height: $picture-size;
   box-sizing: border-box;
-  padding: 3px;
-  border: 1px solid #2a2a2a;
-  border-radius: 10px;
-  background: #000;
+  border-radius: $picture-radius;
+  overflow: hidden;
+  background: #101010;
 }
 
 .name {
@@ -34,6 +39,22 @@ $picture-size: 48px;
   font-weight: 800;
   line-height: 1.15;
   text-wrap: balance;
+}
+
+.img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: scale(1.75);
+}
+
+// Exercises without a picture show the body map; the figure is taller than
+// it is wide, so it takes the height of the picture's visual mass instead.
+.figure {
+  height: 78%;
+  aspect-ratio: 1 / 2;
+  margin: auto;
 }
 
 .sets {
